@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT向け 電卓アプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="calculator">
+
+        <!-- ディスプレイ -->
+        <!-- ディスプレイ -->
+        <div class="display-wrap">
+
+             <!-- 計算処理用の内部ディスプレイ -->
+             <input type="text" id="display" readonly>
+
+            <!-- 画面に見せる表示 -->
+            <div id="display-visual"></div>
+
+        </div>
+
+        <div id="result-base-label">
+             結果：10進数
+        </div>
+
+        <!-- ボタン一覧 -->
+        <div class="buttons">
+
+           <!-- 1行目：基本操作 -->
+           <button class="Reset pos-reset" onclick="clearDisplay()">C</button>
+           <button class="Warizan pos-divide"
+                   onclick="openDivisionDialog()">÷</button>
+           <button class="Kakezan pos-multiply" onclick="appendValue('*')">×</button>
+           <button class="Delete pos-delete" onclick="deleteLast()">←</button>
+
+           <!-- 2行目：7・8・9 -->
+           <button class="Seven pos-seven" data-digit="7" onclick="appendValue('7')">7</button>
+           <button class="Eight pos-eight" data-digit="8" onclick="appendValue('8')">8</button>
+           <button class="Nine pos-nine" data-digit="9" onclick="appendValue('9')">9</button>
+           <button class="Minus pos-minus" onclick="appendValue('-')">-</button>
+
+           <!-- 3行目：4・5・6 -->
+           <button class="Four pos-four" data-digit="4" onclick="appendValue('4')">4</button>
+           <button class="Five pos-five" data-digit="5" onclick="appendValue('5')">5</button>
+           <button class="Six pos-six" data-digit="6" onclick="appendValue('6')">6</button>
+           <button class="Plus pos-plus" onclick="appendValue('+')">+</button>
+
+           <!-- 4行目：1・2・3 -->
+           <button class="One pos-one" data-digit="1" onclick="appendValue('1')">1</button>
+           <button class="Two pos-two" data-digit="2" onclick="appendValue('2')">2</button>
+           <button class="Three pos-three" data-digit="3" onclick="appendValue('3')">3</button>
+           <button class="Ecoal equal pos-equal" onclick="calculate()">=</button>
+
+           <!-- 5行目：0・小数点・括弧 -->
+           <button class="Right pos-open" onclick="appendValue('(')">(</button>
+           <button class="Zero zero pos-zero" data-digit="0" onclick="appendValue('0')">0</button>
+           <button class="Left pos-close" onclick="appendValue(')')">)</button>
+           <button class="Period pos-period" id="decimal-point" onclick="appendValue('.')">.</button>
+
+           <!-- 6行目：閉じ括弧・論理演算 -->
+           <button class="Left pos-close" onclick="appendValue(')')">)</button>
+           <button class="non-decimal-only and bitwise-operator"
+                   onclick="appendValue('&')">AND</button>
+           <button class="non-decimal-only or bitwise-operator"
+                   onclick="appendValue('|')">OR</button>
+           <button class="non-decimal-only xor bitwise-operator"
+                   onclick="appendValue('^')">XOR</button>
+
+           <!-- 7行目：16進数用 A～D -->
+           <button class="A-button pos-a" data-digit="A" hidden onclick="appendValue('A')">A</button>
+           <button class="B-button pos-b" data-digit="B" hidden onclick="appendValue('B')">B</button>
+           <button class="C-button pos-c" data-digit="C" hidden onclick="appendValue('C')">C</button>
+           <button class="D-button pos-d" data-digit="D" hidden onclick="appendValue('D')">D</button>
+
+           <!-- 8行目：16進数用 E・F、進数指定 -->
+           <button class="E-button pos-e" data-digit="E" hidden onclick="appendValue('E')">E</button>
+           <button class="F-button pos-f" data-digit="F" hidden onclick="appendValue('F')">F</button>
+
+           <!-- 一時的な進数入力ボタン -->
+             <div class="base-input-buttons">
+              <button onclick="setTemporaryBase(2)">
+                    2進数入力
+              </button>
+
+              <button onclick="setTemporaryBase(8)">
+                    8進数入力
+              </button>
+
+                <button onclick="setTemporaryBase(16)">
+                    16進数入力
+                </button>
+             </div>
+
+        </div> <!-- ★ buttonsをここで閉じる -->
+
+            <div id="input-base-status">
+                       通常の進数入力
+            </div>
+
+           <select id="calculator-mode" class="pos-mode">
+             <option value="decimal">10進数モード</option>
+             <option value="binary">2進数モード</option>
+             <option value="octal">8進数モード</option>
+             <option value="hexadecimal">16進数モード</option>
+            </select>
+
+            <!-- 11行目：出力進数 -->
+            <div id="output-base-area" class="non-decimal-only pos-output">
+             <label for="output-base">計算結果の出力進数</label>
+             <select id="output-base">
+                <option value="2">2進数</option>
+                <option value="8">8進数</option>
+                <option value="10">10進数</option>
+                <option value="16" selected>16進数</option>
+            </select>
+             <button onclick="calculate()">指定進数で計算（=）</button>
+            </div>
+
+            <!-- 割り算方式選択画面 -->
+            <div id="division-dialog" class="division-dialog" hidden>
+             <div class="division-dialog-content">
+                  <div class="division-title">
+                       割り算の方式を選択
+                  </div>
+
+                  <button onclick="selectDivisionMode('normal')">
+                       余りなし（商のみ）
+                  </button>
+
+                  <button onclick="selectDivisionMode('remainder')">
+                       余りあり（商＋余り）
+                  </button>
+
+                  <button onclick="closeDivisionDialog()">
+                       キャンセル
+                  </button>
+             </div>
+         </div>
+
+        <!-- ビット・バイト計算 -->
+        <div class="unit-tools">
+
+            <button class="collapse-button"
+                    onclick="togglePanel('unit-content', this)">
+                    ＋ ビット・バイト計算
+            </button>
+
+            <div id="unit-content" hidden>
+
+                 <div class="unit-buttons">
+                     <button class="unit-button"
+                             onclick="appendUnit('bit')">bit</button>
+                     <button class="unit-button"
+                             onclick="appendUnit('byte')">byte</button>
+                 </div>
+
+                 <button onclick="calculateUnitExpression()">
+                     単位計算（＝）
+                 </button>
+
+                 <div class="unit-result-area">
+                     単位計算結果：
+                    <div id="unit-result">---</div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="prefix-tools">
+
+            <details class="prefix-details">
+
+                <summary class="prefix-title">
+                  単位変換
+                </summary>
+
+                <div class="prefix-content">
+
+                   <!-- 上位単位変換 -->
+                   <div class="prefix-group">
+                       <p class="prefix-heading">上位単位変換</p>
+
+                       <button type="button" onclick="convertPrefix('k')">
+                         k（キロ）
+                       </button>
+
+                       <button type="button" onclick="convertPrefix('M')">
+                         M（メガ）
+                       </button>
+
+                       <button type="button" onclick="convertPrefix('G')">
+                         G（ギガ）
+                       </button>
+                   </div>
+
+                   <!-- 下位単位変換 -->
+                   <div class="prefix-group">
+                     <p class="prefix-heading">下位単位変換</p>
+
+                     <button type="button" onclick="convertPrefix('m')">
+                         m（ミリ）
+                     </button>
+
+                     <button type="button" onclick="convertPrefix('μ')">
+                         μ（マイクロ）
+                     </button>
+
+                     <button type="button" onclick="convertPrefix('n')">
+                         n（ナノ）
+                     </button>
+                    </div>
+
+                    <!-- 変換結果 -->
+                    <div id="prefix-result">
+                       ---
+                    </div>
+
+                </div>
+
+            </details>
+
+        </div>
+
+        <!-- オプション -->
+
+        <!-- オプションを開くボタン -->
+        <button type="button"
+                class="options-open-button"
+                onclick="openOptions()">
+            ⚙ オプション
+        </button>
+
+        <!-- モーダル画面 -->
+        <div id="calculator-options" hidden>
+
+             <!-- 背景部分 -->
+             <div class="options-backdrop"
+                  onclick="closeOptions()">
+             </div>
+
+             <!-- メニュー本体 -->
+            <div class="options-content"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="options-title">
+
+                <h3 id="options-title">電卓オプション</h3>
+
+                <label for="division-setting">
+                   割り算の計算方法
+                </label>
+
+                <select id="division-setting">
+                  <option value="ask">毎回選択</option>
+                  <option value="normal">商のみ固定</option>
+                  <option value="remainder">商＋余り固定</option>
+                </select>
+
+                <button type="button"
+                        onclick="closeOptions()">
+                    閉じる
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- 履歴を開くボタン -->
+        <button type="button"
+                class="history-open-button"
+                onclick="openHistory()">
+         📋 計算履歴
+        </button>
+
+        <!-- 計算履歴モーダル -->
+        <div id="history-modal" hidden>
+
+            <!-- 背景 -->
+            <div class="history-backdrop"
+                 onclick="closeHistory()">
+            </div>
+
+            <!-- 履歴画面 -->
+            <div class="history-content"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="history-title">
+
+                 <h3 id="history-title">計算履歴</h3>
+
+                 <!-- 履歴一覧 -->
+                 <div id="history-list">
+                    <p class="history-empty">
+                       まだ計算履歴はありません。
+                    </p>
+                </div>
+
+                <!-- 操作ボタン -->
+                <div class="history-actions">
+
+                    <button type="button"
+                            onclick="clearHistory()">
+                            履歴をすべて削除
+                    </button>
+
+                    <button type="button"
+                            onclick="closeHistory()">
+                            閉じる
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+    </div> <!-- calculatorを最後に閉じる -->
+
+    <script src="script.js"></script>
+
+</body>
+</html>

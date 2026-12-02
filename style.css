@@ -1,0 +1,1187 @@
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    margin: 0;
+}
+
+.calculator {
+    width: 320px;
+    max-width: 95vw;
+    max-height: 90vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #222;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+
+    overflow: hidden;
+
+    align-items: stretch;
+}
+
+#display {
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    height: 60px;
+
+    font-size: 24px;
+    text-align: right;
+
+    padding: 10px;
+    margin-bottom: 15px;
+
+    background-color: #222;
+    color: white;
+
+    border: none;
+    border-radius: 5px;
+
+    /* 長い式を横方向にスクロールできるようにする */
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+/* =================================
+   ボタンの配置設定
+================================= */
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    grid-template-areas:
+        "reset divide multiply delete"
+        "seven eight nine minus"
+        "four five six plus"
+        "one two three equal"
+        "open zero close period"
+        "and and or xor"
+        "a b c d"
+        "e f base-input base-input";
+
+    grid-auto-rows: 50px;
+    grid-template-rows: none;
+
+    gap: 8px;
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    align-content: start;
+}
+
+/* =================================
+   ボタンの配置場所
+================================= */
+
+.pos-reset    { grid-area: reset; }
+.pos-divide   { grid-area: divide; }
+.pos-multiply { grid-area: multiply; }
+.pos-delete   { grid-area: delete; }
+
+.pos-seven    { grid-area: seven; }
+.pos-eight    { grid-area: eight; }
+.pos-nine     { grid-area: nine; }
+.pos-minus    { grid-area: minus; }
+
+.pos-four     { grid-area: four; }
+.pos-five     { grid-area: five; }
+.pos-six      { grid-area: six; }
+.pos-plus     { grid-area: plus; }
+
+.pos-one      { grid-area: one; }
+.pos-two      { grid-area: two; }
+.pos-three    { grid-area: three; }
+.pos-equal    { grid-area: equal; }
+
+.pos-zero     { grid-area: zero; }
+.pos-period   { grid-area: period; }
+.pos-open     { grid-area: open; }
+.pos-close    { grid-area: close; }
+
+.pos-and      { grid-area: and; }
+.pos-or       { grid-area: or; }
+.pos-xor      { grid-area: xor; }
+
+.pos-a        { grid-area: a; }
+.pos-b        { grid-area: b; }
+.pos-c        { grid-area: c; }
+.pos-d        { grid-area: d; }
+.pos-e        { grid-area: e; }
+.pos-f        { grid-area: f; }
+
+.pos-prefix2  { grid-area: prefix2; }
+.pos-prefix8  { grid-area: prefix8; }
+.pos-prefix16 { grid-area: prefix16; }
+
+.pos-mode     { grid-area: mode; }
+.pos-division { grid-area: division; }
+.pos-output   { grid-area: output; }
+
+button {
+    height: 50px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #e0e0e0;
+    cursor: pointer;
+    transition: background-color 0.2s;;
+}
+
+/* =================================
+   ボタンの大きさ
+================================= */
+
+.buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+button:hover {
+    background-color: #ccc;
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* 計算結果ボタンの色 */
+button.equal {
+    background-color: #ff9500;
+    color: white;
+}
+
+/* 論理演算ボタンの色 */
+button.and {
+    background-color: #2878d0;
+    color: white;
+}
+
+button.or {
+    background-color: #269b75;
+    color: white;
+}
+
+button.xor {
+    background-color: #8055bd;
+    color: white;
+}
+
+/* 削除ボタン */
+button.Delete {
+    background-color: #c94b4b;
+    color: white;
+}
+
+button[hidden] {
+    display: none;
+}
+
+/* セレクトボックス */
+#calculator-mode,
+#division-mode {
+    width: 100%;
+    min-width: 0;
+    height: 45px;
+    box-sizing: border-box;
+}
+
+/* 10進数以外で使う機能 */
+.non-decimal-only {
+    display: none;
+}
+
+/* 進数選択時に表示 */
+.non-decimal-only.active {
+    display: block;
+}
+
+/* 出力進数エリア */
+#output-base-area {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0;
+    padding: 8px;
+    background-color: #333;
+    border-radius: 5px;
+    color: white;
+}
+
+#output-base-area select,
+#output-base-area button {
+    width: 100%;
+    margin-top: 6px;
+    box-sizing: border-box;
+}
+
+/* 10進数以外で使用する機能 */
+.non-decimal-only {
+    display: none;
+}
+
+.non-decimal-only.active {
+    display: block;
+}
+
+/* hidden属性を優先する */
+button[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   ビット・バイト計算エリア
+========================= */
+
+/* 変換エリア共通 */
+.unit-tools,
+.prefix-tools {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+
+    margin-top: 12px;
+    padding: 12px;
+
+    background: #333;
+    border-radius: 8px;
+
+    align-self: stretch;
+}
+
+/* 見出し */
+.unit-title,
+.prefix-title {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* bit・byteボタン */
+.unit-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.unit-buttons button {
+    width: 100%;
+    height: 45px;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+/* 単位計算ボタン */
+.unit-calculate {
+    margin-top: 10px;
+}
+
+.unit-calculate button {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+/* k・M・Gボタン */
+.prefix-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.prefix-buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 45px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+/* 結果表示 */
+.unit-result-area,
+.prefix-result-area {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    margin-top: 10px;
+    padding: 10px;
+
+    background: #222;
+    border-radius: 5px;
+    color: white;
+}
+
+/* 結果の数値 */
+#unit-result,
+#prefix-result {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* 変換ボタンの幅を安定させる */
+.unit-buttons,
+.prefix-buttons {
+    width: 100%;
+    display: grid;
+    box-sizing: border-box;
+}
+
+.prefix-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.prefix-group p {
+    width: 100%;
+    margin: 5px 0;
+    font-weight: bold;
+}
+
+.prefix-group button {
+    flex: 1 1 80px;
+    min-height: 45px;
+}
+
+/* =====================================
+   電卓全体のスクロール設定
+===================================== */
+
+.calculator {
+    width: 360px;
+    max-width: 95vw;
+    max-height: 90vh;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    /* 電卓全体をスクロール可能にする */
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    /* 子要素を横幅いっぱいに配置 */
+    align-items: stretch;
+}
+
+/* =====================================
+   電卓ボタン部分
+===================================== */
+
+.buttons {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    /* 既存の11行をそれぞれ最低50px確保 */
+    grid-template-rows: repeat(11, minmax(50px, auto));
+
+    gap: 8px;
+
+    /* ボタン部分を縮ませない */
+    flex: 0 0 auto;
+    min-height: auto;
+
+    /* buttons自体ではスクロールさせない */
+    overflow: visible;
+
+    align-content: start;
+}
+
+/* 数字ボタンの高さを維持 */
+.buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   単位変換エリア
+===================================== */
+
+.unit-tools,
+.prefix-tools {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    flex: 0 0 auto;
+    align-self: stretch;
+
+    box-sizing: border-box;
+}
+
+/* =====================================
+   長い計算結果の表示対策
+===================================== */
+
+.unit-result-area,
+.prefix-result-area {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#unit-result,
+#prefix-result {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.5;
+
+    /* 長い数字を折り返して表示 */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* ディスプレイを上部に固定 */
+#display {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+/* 一時的な進数入力ボタン */
+.base-input-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.base-input-buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    font-size: 14px;
+}
+
+/* 一時的な進数の状態表示 */
+#input-base-status {
+    color: white;
+    font-size: 13px;
+    margin: 6px 0;
+}
+
+/* 割り算選択画面 */
+.division-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.6);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.division-dialog[hidden] {
+    display: none;
+}
+
+.division-dialog-content {
+    width: min(280px, 85vw);
+    padding: 18px;
+    background: #333;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.division-title {
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.division-dialog-content button {
+    width: 100%;
+    min-height: 44px;
+}
+
+/* 折り畳みボタン */
+.collapse-button {
+    width: 100%;
+    height: 42px;
+    text-align: left;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* hidden属性を確実に反映 */
+[hidden] {
+    display: none !important;
+}
+
+#result-base-label {
+    color: #aaa;
+    font-size: 12px;
+    text-align: right;
+    margin-bottom: 8px;
+}
+
+
+/* =====================================
+   レイアウト崩れ修正
+   このコードをCSSの一番最後に追加
+===================================== */
+
+/* ページ全体を縦方向に配置 */
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    min-height: 100vh;
+    height: auto;
+
+    box-sizing: border-box;
+    padding: 20px 0;
+}
+
+/* 電卓本体 */
+.calculator {
+    width: 360px;
+    max-width: 95vw;
+    max-height: 90vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    box-sizing: border-box;
+
+    /* 電卓本体だけをスクロール可能にする */
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    flex: 0 0 auto;
+}
+
+/* ディスプレイ */
+#display {
+    flex: 0 0 60px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* 計算ボタン部分 */
+.buttons {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    /* 実際に存在するボタンの配置 */
+    grid-template-areas:
+        "reset divide multiply delete"
+        "seven eight nine minus"
+        "four five six plus"
+        "one two three equal"
+        "open zero close period"
+        "close and or xor"
+        "a b c d"
+        "e f base-input base-input";
+
+    grid-auto-rows: 50px;
+    grid-template-rows: none;
+
+    gap: 8px;
+
+    flex: 0 0 auto;
+    min-height: 0;
+
+    overflow: visible;
+    align-content: start;
+}
+
+/* 数字・演算ボタンのサイズ */
+.buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+/* 一時的な進数入力ボタンを最下段に配置 */
+.base-input-buttons {
+    grid-area: base-input;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.base-input-buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 2px;
+    font-size: 11px;
+    box-sizing: border-box;
+}
+
+/* モード選択欄 */
+#calculator-mode {
+    flex: 0 0 45px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* 進数入力状態 */
+#input-base-status {
+    flex: 0 0 auto;
+}
+
+/* ビット・バイト、上位単位変換欄 */
+.unit-tools,
+.prefix-tools {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    flex: 0 0 auto;
+    align-self: stretch;
+
+    box-sizing: border-box;
+
+    margin-top: 10px;
+    padding: 10px;
+}
+
+/* 折り畳みボタン */
+.collapse-button {
+    display: block;
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+}
+
+/* 展開された単位ボタン */
+.unit-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.unit-buttons button {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+}
+
+/* 単位計算ボタン */
+#unit-content > button {
+    width: 100%;
+    height: 45px;
+    margin-top: 8px;
+    box-sizing: border-box;
+}
+
+/* k・M・Gボタン */
+.prefix-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.prefix-buttons button {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+}
+
+/* 計算結果欄 */
+.unit-result-area,
+.prefix-result-area {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 10px;
+
+    overflow-wrap: anywhere;
+}
+
+/* 結果の長い数字 */
+#unit-result,
+#prefix-result {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    font-size: 18px;
+    line-height: 1.5;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* 出力進数欄 */
+#output-base-area {
+    width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+}
+
+/* オプション欄 */
+#calculator-options {
+    width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+}
+
+/* hidden属性を優先 */
+[hidden] {
+    display: none !important;
+}
+
+/* =================================
+   表示用ディスプレイ
+================================= */
+
+.display-wrap {
+    position: relative;
+
+    width: 100%;
+    height: 60px;
+    flex: 0 0 60px;
+
+    margin-bottom: 15px;
+
+    box-sizing: border-box;
+}
+
+/* 内部計算用の入力欄は見えなくする */
+#display {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+    pointer-events: none;
+
+    margin: 0;
+}
+
+/* 実際に画面に表示する欄 */
+#display-visual {
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+
+    padding: 10px;
+
+    background-color: #222;
+    color: white;
+
+    font-size: 24px;
+    text-align: right;
+
+    border-radius: 5px;
+
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* =================================
+   オプションのモーダル表示
+================================= */
+
+/* モーダル全体 */
+#calculator-options {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+}
+
+/* hiddenを優先 */
+#calculator-options[hidden] {
+    display: none !important;
+}
+
+/* 背景を暗くする */
+.options-backdrop {
+    position: absolute;
+
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.75);
+}
+
+/* メニュー本体 */
+.options-content {
+    position: relative;
+
+    z-index: 1;
+
+    width: 100%;
+    max-width: 320px;
+
+    padding: 24px;
+
+    box-sizing: border-box;
+
+    background: #f2f2f2;
+    color: #222;
+
+    border-radius: 12px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* タイトル */
+.options-content h3 {
+    margin: 0;
+
+    color: #222;
+
+    font-size: 22px;
+    text-align: center;
+}
+
+/* 説明文 */
+.options-content label {
+    color: #222;
+    font-size: 15px;
+}
+
+/* 選択欄 */
+.options-content select {
+    width: 100%;
+    height: 45px;
+
+    padding: 5px;
+
+    box-sizing: border-box;
+
+    background: white;
+    color: #222;
+
+    border: 1px solid #aaa;
+    border-radius: 5px;
+}
+
+/* 閉じるボタン */
+.options-content button {
+    width: 100%;
+    height: 45px;
+
+    background: #333;
+    color: white;
+
+    border-radius: 5px;
+}
+
+/* オプションを開くボタン */
+.options-open-button {
+    width: 100%;
+    flex: 0 0 auto;
+    margin-top: 10px;
+}
+
+
+/* =================================
+   計算履歴ボタン
+================================= */
+
+.history-open-button {
+    width: 100%;
+    flex: 0 0 auto;
+    margin-top: 8px;
+}
+
+
+/* =================================
+   計算履歴モーダル
+================================= */
+
+#history-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#history-modal[hidden] {
+    display: none !important;
+}
+
+
+/* 背景 */
+
+.history-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.75);
+}
+
+
+/* 履歴画面本体 */
+
+.history-content {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 500px;
+    max-height: 80vh;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    background: #f2f2f2;
+    color: #222;
+
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+
+/* タイトル */
+
+.history-content h3 {
+    margin: 0;
+    color: #222;
+    text-align: center;
+    font-size: 22px;
+}
+
+
+/* 履歴一覧 */
+
+#history-list {
+    flex: 1 1 auto;
+    min-height: 100px;
+    max-height: 55vh;
+
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 5px;
+}
+
+
+/* 履歴1件 */
+
+.history-item {
+    padding: 12px;
+
+    background: #fff;
+    color: #222;
+
+    border: 1px solid #ccc;
+    border-radius: 7px;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* 履歴がない場合 */
+
+.history-empty {
+    color: #666;
+    text-align: center;
+    padding: 20px 5px;
+}
+
+
+/* 操作ボタン */
+
+.history-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-actions button {
+    width: 100%;
+    min-height: 42px;
+}
+
+/* 単位変換全体 */
+.prefix-tools {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    color: #ffffff;
+}
+
+/* 折りたたみ部分 */
+.prefix-details {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #333333;
+    border: 1px solid #777777;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* 単位変換のタイトル */
+.prefix-title {
+    display: block;
+    padding: 12px;
+    background-color: #444444;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+}
+
+/* ブラウザ標準の三角マーク */
+.prefix-title::-webkit-details-marker {
+    display: none;
+}
+
+/* タイトル左側に開閉マークを表示 */
+.prefix-title::before {
+    content: "▶";
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+/* 展開したときのマーク */
+.prefix-details[open] .prefix-title::before {
+    content: "▼";
+}
+
+/* 展開される内容 */
+.prefix-content {
+    padding: 12px;
+    background-color: #333333;
+    color: #ffffff;
+}
+
+/* 上位・下位のグループ */
+.prefix-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* 上・下の見出し */
+.prefix-heading {
+    flex: 0 0 100%;
+    margin: 5px 0;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* 各単位変換ボタン */
+.prefix-group button {
+    flex: 1 1 80px;
+    min-width: 0;
+    min-height: 45px;
+    box-sizing: border-box;
+}
+
+/* 変換結果の表示欄 */
+#prefix-result {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #ffffff;
+    color: #222222;
+    border: 1px solid #999999;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 15px;
+    line-height: 1.6;
+}
