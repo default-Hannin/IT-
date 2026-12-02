@@ -53,24 +53,19 @@ body {
    ボタンの配置設定
 ================================= */
 
+/* 電卓ボタン全体 */
 .buttons {
     display: grid;
+
+    /* 4列で配置 */
     grid-template-columns: repeat(4, minmax(0, 1fr));
 
-    grid-template-areas:
-        "reset divide multiply delete"
-        "seven eight nine minus"
-        "four five six plus"
-        "one two three equal"
-        "open zero close period"
-        "and and or xor"
-        "a b c d"
-        "e f base-input base-input";
-
+    /* 左から右、上から下へ自動配置 */
+    grid-auto-flow: row;
     grid-auto-rows: 50px;
-    grid-template-rows: none;
 
     gap: 8px;
+
     flex: 0 0 auto;
     min-height: 0;
     overflow: visible;
@@ -196,14 +191,19 @@ button[hidden] {
     box-sizing: border-box;
 }
 
-/* 10進数以外で使う機能 */
+/* 非10進数モードでは非表示 */
 .non-decimal-only {
-    display: none;
+    display: none !important;
 }
 
-/* 進数選択時に表示 */
+/* 非10進数モードで表示するボタン */
 .non-decimal-only.active {
-    display: block;
+    display: block !important;
+}
+
+/* hidden属性が付いたボタンは配置対象から除外 */
+.buttons button[hidden] {
+    display: none !important;
 }
 
 /* 出力進数エリア */
@@ -470,18 +470,17 @@ button[hidden] {
     flex-shrink: 0;
 }
 
-/* 一時的な進数入力ボタン */
+/* 一時進数入力ボタンの親要素 */
 .base-input-buttons {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 8px;
+    display: contents;
 }
 
+/* 一時進数入力ボタン */
 .base-input-buttons button {
     width: 100%;
     min-width: 0;
-    height: 42px;
+    height: 50px;
+    box-sizing: border-box;
     font-size: 14px;
 }
 
@@ -1184,4 +1183,71 @@ body {
     word-break: break-word;
     font-size: 15px;
     line-height: 1.6;
+}
+
+/* =====================================
+   電卓ボタンの自動配置・最終修正版
+===================================== */
+
+/* ボタン全体 */
+.buttons {
+    display: grid !important;
+
+    /* 4列で配置 */
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+    /* 固定配置を完全解除 */
+    grid-template-areas: none !important;
+    grid-template-rows: none !important;
+
+    /* 左から右、上から下へ自動配置 */
+    grid-auto-flow: row !important;
+    grid-auto-rows: 50px !important;
+
+    gap: 8px;
+
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    align-content: start;
+}
+
+/* pos-*による固定配置をすべて解除 */
+.buttons > * {
+    grid-area: auto !important;
+}
+
+/* 一時進数入力ボタンの親要素を解除 */
+.base-input-buttons {
+    display: contents !important;
+    grid-area: auto !important;
+}
+
+/* 一時進数入力ボタン */
+.base-input-buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 2px;
+    box-sizing: border-box;
+    font-size: 13px;
+}
+
+/* 通常の電卓ボタン */
+.buttons button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+/* 非表示ボタンは配置スペースも作らない */
+.buttons button[hidden],
+.buttons .non-decimal-only:not(.active) {
+    display: none !important;
+}
+
+/* 非10進数モードで表示する論理演算ボタン */
+.buttons .non-decimal-only.active {
+    display: block !important;
 }
