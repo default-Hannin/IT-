@@ -61,23 +61,23 @@
            <button class="Left pos-close" onclick="appendValue(')')">)</button>
            <button class="Period pos-period" id="decimal-point" onclick="appendValue('.')">.</button>
 
-           <!-- 6行目：閉じ括弧・論理演算 -->
+           <!-- 6行目：16進数用 A～D -->
+           <button class="A-button pos-a" data-digit="A" hidden onclick="appendValue('A')">A</button>
+           <button class="B-button pos-b" data-digit="B" hidden onclick="appendValue('B')">B</button>
+           <button class="C-button pos-c" data-digit="C" hidden onclick="appendValue('C')">C</button>
+           <button class="D-button pos-d" data-digit="D" hidden onclick="appendValue('D')">D</button>
+
+           <!-- 7行目：16進数用 E・F、進数指定 -->
+           <button class="E-button pos-e" data-digit="E" hidden onclick="appendValue('E')">E</button>
+           <button class="F-button pos-f" data-digit="F" hidden onclick="appendValue('F')">F</button>
+
+            <!-- 8行目：閉じ括弧・論理演算 -->
            <button class="non-decimal-only and bitwise-operator"
                    onclick="appendValue('&')">AND</button>
            <button class="non-decimal-only or bitwise-operator"
                    onclick="appendValue('|')">OR</button>
            <button class="non-decimal-only xor bitwise-operator"
                    onclick="appendValue('^')">XOR</button>
-
-           <!-- 7行目：16進数用 A～D -->
-           <button class="A-button pos-a" data-digit="A" hidden onclick="appendValue('A')">A</button>
-           <button class="B-button pos-b" data-digit="B" hidden onclick="appendValue('B')">B</button>
-           <button class="C-button pos-c" data-digit="C" hidden onclick="appendValue('C')">C</button>
-           <button class="D-button pos-d" data-digit="D" hidden onclick="appendValue('D')">D</button>
-
-           <!-- 8行目：16進数用 E・F、進数指定 -->
-           <button class="E-button pos-e" data-digit="E" hidden onclick="appendValue('E')">E</button>
-           <button class="F-button pos-f" data-digit="F" hidden onclick="appendValue('F')">F</button>
 
            <!-- 一時的な進数入力ボタン -->
              <div class="base-input-buttons">
@@ -108,16 +108,59 @@
             </select>
 
             <!-- 11行目：出力進数 -->
-            <div id="output-base-area" class="non-decimal-only pos-output">
-             <label for="output-base">計算結果の出力進数</label>
-             <select id="output-base">
-                <option value="2">2進数</option>
-                <option value="8">8進数</option>
-                <option value="10">10進数</option>
-                <option value="16" selected>16進数</option>
-            </select>
-             <button onclick="calculate()">指定進数で計算（=）</button>
-            </div>
+            <div id="output-base-area" class="non-decimal-only">
+
+                 <p class="output-base-title">
+                    計算結果の出力進数
+                 </p>
+
+                 <!-- 既存JavaScriptとの互換性維持用 -->
+                 <select id="output-base" hidden>
+                    <option value="10">10進数</option>
+                    <option value="2">2進数</option>
+                    <option value="8">8進数</option>
+                    <option value="16" selected>16進数</option>
+                </select>
+
+                <!-- 出力進数選択ボタン -->
+               <div class="output-base-buttons">
+
+                    <button type="button"
+                            class="output-base-button"
+                            data-output-base="10"
+                            onclick="setOutputBase(10)">
+                        10進数
+                    </button>
+
+                <button type="button"
+                        class="output-base-button"
+                        data-output-base="2"
+                        onclick="setOutputBase(2)">
+                    2進数
+                </button>
+
+                <button type="button"
+                        class="output-base-button"
+                        data-output-base="8"
+                        onclick="setOutputBase(8)">
+                    8進数
+                </button>
+
+                <button type="button"
+                        class="output-base-button"
+                        data-output-base="16"
+                        onclick="setOutputBase(16)">
+                    16進数
+                </button>
+
+             </div>
+
+    <!-- 既存の指定進数で計算ボタンがあれば残す -->
+    <button type="button" onclick="calculate()">
+        指定進数で計算（=）
+    </button>
+
+</div>
 
             <!-- 割り算方式選択画面 -->
             <div id="division-dialog" class="division-dialog" hidden>

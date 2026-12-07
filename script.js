@@ -1762,3 +1762,51 @@ function clearHistory() {
 
     renderCalculationHistory();
 }
+
+// =====================================
+// 計算結果の出力進数選択
+// =====================================
+
+function setOutputBase(base) {
+    const outputBaseSelect =
+        document.getElementById("output-base");
+
+    if (!outputBaseSelect) return;
+
+    // 既存のセレクトボックスの値を変更
+    outputBaseSelect.value = String(base);
+
+    // 選択中のボタンを更新
+    updateOutputBaseButtons();
+}
+
+
+// ボタンの選択状態を更新
+function updateOutputBaseButtons() {
+    const outputBaseSelect =
+        document.getElementById("output-base");
+
+    if (!outputBaseSelect) return;
+
+    const selectedBase = outputBaseSelect.value;
+
+    document.querySelectorAll(".output-base-button")
+        .forEach(button => {
+
+            const isSelected =
+                button.dataset.outputBase === selectedBase;
+
+            button.classList.toggle("active", isSelected);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+        });
+}
+
+
+// 初期表示時に選択状態を反映
+document.addEventListener("DOMContentLoaded", function() {
+    updateOutputBaseButtons();
+});

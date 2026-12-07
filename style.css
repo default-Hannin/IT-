@@ -206,7 +206,66 @@ button[hidden] {
     display: none !important;
 }
 
-/* 出力進数エリア */
+/* =====================================
+   計算結果の出力進数ボタン
+===================================== */
+
+.output-base-title {
+    color: #ffffff;
+    font-weight: bold;
+    margin: 0 0 10px;
+}
+
+/* 4つのボタンを横並びにする */
+.output-base-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 選択ボタン共通 */
+.output-base-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    height: auto;
+
+    padding: 6px 2px;
+    box-sizing: border-box;
+
+    background-color: #777777;
+    color: #ffffff;
+
+    border: 1px solid #999999;
+    border-radius: 5px;
+
+    font-size: clamp(11px, 3vw, 14px);
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+/* 選択されていないボタン */
+.output-base-button:not(.active) {
+    background-color: #777777;
+    color: #ffffff;
+}
+
+/* 選択中のボタン */
+.output-base-button.active {
+    background-color: #ff9500;
+    color: #ffffff;
+    border-color: #ff9500;
+}
+
+/* マウスを乗せたとき */
+.output-base-button:hover {
+    filter: brightness(1.15);
+}
+
 #output-base-area {
     width: 100%;
     box-sizing: border-box;
@@ -1250,4 +1309,121 @@ body {
 /* 非10進数モードで表示する論理演算ボタン */
 .buttons .non-decimal-only.active {
     display: block !important;
+}
+
+/* =====================================
+   ボタン内の文字折り返し対策
+===================================== */
+
+/* 一時進数入力ボタン */
+.base-input-buttons button {
+    white-space: nowrap;
+    font-size: clamp(12px, 3.5vw, 15px);
+    padding: 4px;
+    overflow: hidden;
+}
+
+/* 単位変換ボタン */
+.prefix-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.prefix-group p {
+    grid-column: 1 / -1;
+}
+
+.prefix-group button {
+    width: 100%;
+    min-width: 0;
+    min-height: 45px;
+    height: auto;
+    padding: 8px 3px;
+    box-sizing: border-box;
+
+    white-space: nowrap;
+    font-size: clamp(12px, 3.5vw, 16px);
+    overflow: hidden;
+}
+
+/* ボタン全般の文字を中央に配置 */
+.buttons button {
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* =====================================
+   折り畳みボタンのデザイン統一
+===================================== */
+
+/* ビット・バイト計算と単位変換の共通設定 */
+.collapse-button,
+.prefix-title {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    height: auto;
+
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    background-color: #444444;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+/* マウスを乗せたとき */
+.collapse-button:hover,
+.prefix-title:hover {
+    background-color: #555555;
+}
+
+/* 単位変換のタイトル */
+.prefix-title {
+    list-style: none;
+}
+
+/* 標準の三角マークを非表示 */
+.prefix-title::-webkit-details-marker {
+    display: none;
+}
+
+/* 単位変換の開閉マーク */
+.prefix-title::before {
+    content: "▶";
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+/* 単位変換を展開したとき */
+.prefix-details[open] .prefix-title::before {
+    content: "▼";
+}
+
+/* ビット・バイト計算の内容部分 */
+#unit-content {
+    padding: 12px;
+    background-color: #333333;
+    color: #ffffff;
+    border-radius: 0 0 7px 7px;
+}
+
+/* 単位変換の内容部分 */
+.prefix-content {
+    padding: 12px;
+    background-color: #333333;
+    color: #ffffff;
 }
