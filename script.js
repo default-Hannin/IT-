@@ -1810,3 +1810,118 @@ function updateOutputBaseButtons() {
 document.addEventListener("DOMContentLoaded", function() {
     updateOutputBaseButtons();
 });
+
+
+/* =====================================
+   キーボード入力機能・セレクトボックス対応版
+===================================== */
+
+function handleCalculatorKeyboard(event) {
+
+    // IME変換中は処理しない
+    if (event.isComposing) return;
+
+    const target = event.target;
+
+    // 進数モードのセレクトボックスに
+    // フォーカスがあっても入力を許可する
+    const isCalculatorModeSelect =
+        target.id === "calculator-mode";
+
+    // その他の入力欄を操作中は処理しない
+    if (
+        !isCalculatorModeSelect &&
+        target.matches(
+            "input:not(#display), textarea, select"
+        )
+    ) {
+        return;
+    }
+
+    // 編集可能な領域では処理しない
+    if (target.isContentEditable) return;
+
+    const key = event.key;
+
+    // 数字入力
+    const isNumber = /^[0-9]$/.test(key);
+
+    // 16進数用 A～F
+    const isHexLetter = /^[a-f]$/i.test(key);
+
+    // 演算子・括弧・小数点
+    const isOperator = [
+        "+", "-", "*", "/", ".",
+        "(", ")", "&", "|", "^"
+    ].includes(key);
+
+    // 電卓操作キー
+    const isCommand = [
+        "Enter", "=", "Backspace", "Escape"
+    ].includes(key);
+
+    // 対象外のキーは通常どおり動作させる
+    if (
+        !isNumber &&
+        !isHexLetter &&
+        !isOperator &&
+        !isCommand
+    ) {
+        return;
+    }
+
+    // セレクトボックスの標準操作を防ぐ
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    // 数字入力
+    if (isNumber) {
+        appendValue(key);
+        return;
+    }
+
+    // 16進数入力
+    if (isHexLetter) {
+        appendValue(key.toUpperCase());
+        return;
+    }
+
+    // 演算子・括弧・小数点・ビット演算
+    if (isOperator) {
+        appendValue(key);
+        return;
+    }
+
+    // 1文字削除
+    if (key === "Backspace") {
+        deleteLast();
+        return;
+    }
+
+    // 全消去
+    if (key === "Escape") {
+        clearDisplay();
+        return;
+    }
+
+    // 計算実行
+    if (key === "Enter" || key === "=") {
+        calculate();
+        return;
+    }
+}
+
+
+// キャプチャ段階でキーボードイベントを取得
+document.removeEventListener(
+    "keydown",
+    handleCalculatorKeyboard,
+    true
+);
+
+document.addEventListener(
+    "keydown",
+    handleCalculatorKeyboard,
+    true
+);
+
