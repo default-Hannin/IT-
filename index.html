@@ -7,11 +7,145 @@
     <title>IT向け 電卓アプリ</title>
     <link rel="stylesheet" href="style.css">
 </head>
+    
 <body>
+
+    <!-- ヘルプを開くボタン -->
+    <button
+        type="button"
+        id="help-open-button"
+        class="help-open-button"
+        aria-label="ヘルプを開く"
+        title="ヘルプ（?）"
+    >
+        ?
+    </button>
+
+    <!-- モードレスヘルプウィンドウ -->
+    <div
+        id="help-window"
+        class="help-window"
+        role="dialog"
+        aria-labelledby="help-window-title"
+        aria-hidden="true"
+        hidden
+    >
+
+        <!-- タイトルバー -->
+        <div class="help-header" id="help-header">
+
+            <span id="help-window-title">
+                電卓の使い方・ヘルプ
+            </span>
+
+            <button
+                type="button"
+                id="help-close-button"
+                class="help-close-button"
+                aria-label="ヘルプを閉じる"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <!-- ヘルプ本文 -->
+        <div class="help-body">
+
+            <section>
+                <h3>1. 基本的な使い方</h3>
+
+                <p>
+                    この電卓は、画面上のボタンをクリックするほか、
+                    キーボードから計算式を直接入力できます。
+                </p>
+
+                <p>例：<code>1+2*3</code> と入力して Enter</p>
+            </section>
+
+            <section>
+                <h3>2. 基本的なキーボード操作</h3>
+
+                <table>
+                    <tr><th>キー</th><th>動作</th></tr>
+                    <tr><td>0～9</td><td>数字入力</td></tr>
+                    <tr><td>+</td><td>加算</td></tr>
+                    <tr><td>-</td><td>減算</td></tr>
+                    <tr><td>*</td><td>乗算</td></tr>
+                    <tr><td>/</td><td>除算</td></tr>
+                    <tr><td>%</td><td>剰余演算</td></tr>
+                    <tr><td>.</td><td>小数点</td></tr>
+                    <tr><td>( )</td><td>括弧</td></tr>
+                    <tr><td>Enter</td><td>計算実行</td></tr>
+                    <tr><td>Backspace</td><td>1文字削除</td></tr>
+                    <tr><td>Escape</td><td>全消去</td></tr>
+                </table>
+            </section>
+
+            <section>
+                <h3>3. 進数ごとの入力</h3>
+
+                <ul>
+                    <li>10進数：0～9</li>
+                    <li>2進数：0、1</li>
+                    <li>8進数：0～7</li>
+                    <li>16進数：0～9、A～F</li>
+                </ul>
+
+                <p>
+                    進数モードを選択してから、
+                    キーボードで数値を入力してください。
+                </p>
+            </section>
+
+            <section>
+                <h3>4. ビット演算</h3>
+
+                <table>
+                    <tr><th>キー</th><th>演算</th></tr>
+                    <tr><td>&amp;</td><td>AND</td></tr>
+                    <tr><td>|</td><td>OR</td></tr>
+                    <tr><td>^</td><td>XOR</td></tr>
+                    <tr><td>&lt;&lt;</td><td>左シフト</td></tr>
+                    <tr><td>&gt;&gt;</td><td>右シフト</td></tr>
+                </table>
+            </section>
+
+            <section>
+                <h3>5. その他の機能</h3>
+
+                <ul>
+                    <li>計算結果の出力進数を選択できます。</li>
+                    <li>ビット・バイト単位の計算ができます。</li>
+                    <li>単位変換でk、M、G、m、μ、nを利用できます。</li>
+                    <li>計算履歴から過去の計算を確認できます。</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>6. ヘルプの操作</h3>
+
+                <ul>
+                    <li>キーボードの <code>?</code>：ヘルプを開閉</li>
+                    <li>キーボードの <code>F1</code>：ヘルプを開閉</li>
+                    <li>右上の <code>×</code>：ヘルプを閉じる</li>
+                    <li>タイトル部分をドラッグ：ウィンドウ移動</li>
+                    <li>右下をドラッグ：ウィンドウサイズ変更</li>
+                </ul>
+            </section>
+
+            <p class="help-note">
+                ※ヘルプを表示したまま、電卓へのキーボード入力や計算を続けられます。
+            </p>
+
+        </div>
+    </div>
+
+    <!-- この下に既存の電卓本体を続ける -->
+
 
     <div class="calculator">
 
-        <!-- ディスプレイ -->
         <!-- ディスプレイ -->
         <div class="display-wrap">
 
@@ -27,49 +161,126 @@
              結果：10進数
         </div>
 
+
+        <!-- =====================================
+             数字・四則演算ボタン（折り畳み式）
+        ===================================== -->
+
+        <details class="basic-input-panel">
+
+           <!-- 折り畳みタイトル -->
+           <summary class="basic-input-title">
+              基本入力ボタン（数字・四則演算）
+           </summary>
+
+           <!-- ボタン本体 -->
+           <div class="basic-input-grid">
+
+                <!-- 1行目：基本操作 -->
+                <button type="button" class="Reset"
+                        onclick="clearDisplay()">C</button>
+
+                <button type="button" class="Warizan"
+                        onclick="openDivisionDialog()">÷</button>
+
+                <button type="button" class="Kakezan"
+                        onclick="appendValue('*')">×</button>
+
+                <button type="button" class="Delete"
+                        onclick="deleteLast()">←</button>
+
+
+                <!-- 2行目：7・8・9 -->
+                <button type="button" class="Seven"
+                        data-digit="7" onclick="appendValue('7')">7</button>
+
+                <button type="button" class="Eight"
+                        data-digit="8" onclick="appendValue('8')">8</button>
+
+                <button type="button" class="Nine"
+                        data-digit="9" onclick="appendValue('9')">9</button>
+
+                <button type="button" class="Minus"
+                        onclick="appendValue('-')">-</button>
+
+
+                <!-- 3行目：4・5・6 -->
+                <button type="button" class="Four"
+                        data-digit="4" onclick="appendValue('4')">4</button>
+
+                <button type="button" class="Five"
+                        data-digit="5" onclick="appendValue('5')">5</button>
+
+                <button type="button" class="Six"
+                        data-digit="6" onclick="appendValue('6')">6</button>
+
+                <button type="button" class="Plus"
+                        onclick="appendValue('+')">+</button>
+
+
+                <!-- 4行目：1・2・3 -->
+                <button type="button" class="One"
+                        data-digit="1" onclick="appendValue('1')">1</button>
+
+                <button type="button" class="Two"
+                        data-digit="2" onclick="appendValue('2')">2</button>
+
+                <button type="button" class="Three"
+                        data-digit="3" onclick="appendValue('3')">3</button>
+
+                <button type="button" class="Equal"
+                        onclick="calculate()">=</button>
+
+
+                <!-- 5行目：0・小数点・括弧 -->
+                <button type="button" class="Open"
+                        onclick="appendValue('(')">(</button>
+
+                <button type="button" class="Zero"
+                        data-digit="0" onclick="appendValue('0')">0</button>
+
+                <button type="button" class="Close"
+                        onclick="appendValue(')')">)</button>
+
+                <button type="button" class="Period"
+                        id="decimal-point"
+                        onclick="appendValue('.')">.</button>
+
+
+                <!-- 6行目：16進数用 A～D -->
+                <button type="button" class="A-button"
+                        data-digit="A" hidden
+                        onclick="appendValue('A')">A</button>
+
+                <button type="button" class="B-button"
+                        data-digit="B" hidden
+                        onclick="appendValue('B')">B</button>
+
+                <button type="button" class="C-button"
+                        data-digit="C" hidden
+                        onclick="appendValue('C')">C</button>
+
+                <button type="button" class="D-button"
+                        data-digit="D" hidden
+                        onclick="appendValue('D')">D</button>
+
+
+                <!-- 7行目：16進数用 E・F -->
+                <button type="button" class="E-button"
+                        data-digit="E" hidden
+                        onclick="appendValue('E')">E</button>
+
+                <button type="button" class="F-button"
+                        data-digit="F" hidden
+                        onclick="appendValue('F')">F</button>
+
+            </div>
+
+        </details>
+
+
         <!-- ボタン一覧 -->
         <div class="buttons">
-
-           <!-- 1行目：基本操作 -->
-           <button class="Reset pos-reset" onclick="clearDisplay()">C</button>
-           <button class="Warizan pos-divide"
-                   onclick="openDivisionDialog()">÷</button>
-           <button class="Kakezan pos-multiply" onclick="appendValue('*')">×</button>
-           <button class="Delete pos-delete" onclick="deleteLast()">←</button>
-
-           <!-- 2行目：7・8・9 -->
-           <button class="Seven pos-seven" data-digit="7" onclick="appendValue('7')">7</button>
-           <button class="Eight pos-eight" data-digit="8" onclick="appendValue('8')">8</button>
-           <button class="Nine pos-nine" data-digit="9" onclick="appendValue('9')">9</button>
-           <button class="Minus pos-minus" onclick="appendValue('-')">-</button>
-
-           <!-- 3行目：4・5・6 -->
-           <button class="Four pos-four" data-digit="4" onclick="appendValue('4')">4</button>
-           <button class="Five pos-five" data-digit="5" onclick="appendValue('5')">5</button>
-           <button class="Six pos-six" data-digit="6" onclick="appendValue('6')">6</button>
-           <button class="Plus pos-plus" onclick="appendValue('+')">+</button>
-
-           <!-- 4行目：1・2・3 -->
-           <button class="One pos-one" data-digit="1" onclick="appendValue('1')">1</button>
-           <button class="Two pos-two" data-digit="2" onclick="appendValue('2')">2</button>
-           <button class="Three pos-three" data-digit="3" onclick="appendValue('3')">3</button>
-           <button class="Ecoal equal pos-equal" onclick="calculate()">=</button>
-
-           <!-- 5行目：0・小数点・括弧 -->
-           <button class="Right pos-open" onclick="appendValue('(')">(</button>
-           <button class="Zero zero pos-zero" data-digit="0" onclick="appendValue('0')">0</button>
-           <button class="Left pos-close" onclick="appendValue(')')">)</button>
-           <button class="Period pos-period" id="decimal-point" onclick="appendValue('.')">.</button>
-
-           <!-- 6行目：16進数用 A～D -->
-           <button class="A-button pos-a" data-digit="A" hidden onclick="appendValue('A')">A</button>
-           <button class="B-button pos-b" data-digit="B" hidden onclick="appendValue('B')">B</button>
-           <button class="C-button pos-c" data-digit="C" hidden onclick="appendValue('C')">C</button>
-           <button class="D-button pos-d" data-digit="D" hidden onclick="appendValue('D')">D</button>
-
-           <!-- 7行目：16進数用 E・F、進数指定 -->
-           <button class="E-button pos-e" data-digit="E" hidden onclick="appendValue('E')">E</button>
-           <button class="F-button pos-f" data-digit="F" hidden onclick="appendValue('F')">F</button>
 
             <!-- 8行目：閉じ括弧・論理演算 -->
            <button class="non-decimal-only and bitwise-operator"
@@ -78,6 +289,23 @@
                    onclick="appendValue('|')">OR</button>
            <button class="non-decimal-only xor bitwise-operator"
                    onclick="appendValue('^')">XOR</button>
+                  
+            <!-- シフト演算ボタン -->
+            <button
+               type="button"
+               class="bitwise-operator shift-operator non-decimal-only"
+               onclick="appendValue('<<')"
+            >
+               <<
+            </button>
+
+            <button
+               type="button"
+               class="bitwise-operator shift-operator non-decimal-only"
+               onclick="appendValue('>>')"
+            >
+               >>
+            </button>
 
            <!-- 一時的な進数入力ボタン -->
              <div class="base-input-buttons">
@@ -271,11 +499,11 @@
         <!-- オプション -->
 
         <!-- オプションを開くボタン -->
-        <button type="button"
+<!--        <button type="button"
                 class="options-open-button"
                 onclick="openOptions()">
             ⚙オプション
-        </button>
+        </button>       -->
 
         <!-- モーダル画面 -->
         <div id="calculator-options" hidden>

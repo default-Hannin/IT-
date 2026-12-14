@@ -1427,3 +1427,438 @@ body {
     background-color: #333333;
     color: #ffffff;
 }
+
+/* =====================================
+   モードレスヘルプウィンドウ
+===================================== */
+
+/* ヘルプを開くボタン */
+.help-open-button {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 3000;
+
+    width: 46px;
+    height: 46px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #ff9500;
+    color: #ffffff;
+
+    font-size: 25px;
+    font-weight: bold;
+
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.help-open-button:hover {
+    background: #e88700;
+}
+
+/* ヘルプウィンドウ本体 */
+.help-window {
+    position: fixed;
+
+    top: 100px;
+    left: 100px;
+
+    z-index: 2999;
+
+    width: 420px;
+    height: 520px;
+
+    min-width: 280px;
+    min-height: 220px;
+
+    max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+
+    display: flex;
+    flex-direction: column;
+
+    background: #252525;
+    color: #ffffff;
+
+    border: 1px solid #777777;
+    border-radius: 9px;
+
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.45);
+
+    overflow: hidden;
+
+    /* 右下をドラッグしてサイズ変更 */
+    resize: both;
+    box-sizing: border-box;
+}
+
+/* hidden属性を確実に反映 */
+.help-window[hidden] {
+    display: none !important;
+}
+
+/* ヘルプウィンドウが開いている場合 */
+.help-window:not([hidden]) {
+    display: flex;
+}
+
+/* タイトルバー */
+.help-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 44px;
+    padding: 0 10px 0 14px;
+
+    background: #444444;
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: move;
+    user-select: none;
+}
+
+/* 閉じるボタン */
+.help-close-button {
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 5px;
+
+    background: #666666;
+    color: #ffffff;
+
+    font-size: 23px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.help-close-button:hover {
+    background: #cc4444;
+}
+
+/* ヘルプ本文 */
+.help-body {
+    flex: 1 1 auto;
+
+    min-height: 0;
+    padding: 15px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* 各説明ブロック */
+.help-body section {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #555555;
+}
+
+.help-body h3 {
+    margin: 0 0 9px;
+
+    color: #ffb347;
+    font-size: 16px;
+}
+
+.help-body p {
+    margin: 6px 0;
+}
+
+.help-body ul {
+    padding-left: 22px;
+    margin: 6px 0;
+}
+
+/* 表 */
+.help-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.help-body th,
+.help-body td {
+    padding: 6px 8px;
+
+    border: 1px solid #666666;
+
+    text-align: left;
+}
+
+.help-body th {
+    background: #444444;
+}
+
+/* キー表記 */
+.help-body code {
+    padding: 2px 5px;
+
+    background: #444444;
+    color: #ffffff;
+
+    border-radius: 4px;
+}
+
+/* 注意書き */
+.help-note {
+    color: #bbbbbb;
+    font-size: 12px;
+}
+
+/* スマートフォンなど狭い画面 */
+@media (max-width: 500px) {
+    .help-window {
+        left: 10px;
+        top: 60px;
+
+        width: calc(100vw - 20px);
+        height: min(75vh, 600px);
+
+        min-width: 0;
+    }
+
+    .help-open-button {
+        right: 12px;
+        bottom: 12px;
+    }
+}
+
+
+
+/* =====================================
+   基本入力ボタン（折り畳み式・修正版）
+===================================== */
+
+/* パネル全体 */
+.calculator .basic-input-panel {
+    display: block !important;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    margin: 10px 0;
+    padding: 0;
+    background: #333333;
+    border: 1px solid #666666;
+    border-radius: 8px;
+    overflow: visible;
+}
+
+/* 折り畳みタイトル */
+.calculator .basic-input-title {
+    display: block !important;
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+
+    background: #555555;
+    color: #ffffff !important;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+/* ブラウザ標準の三角マークを非表示 */
+.calculator .basic-input-title::-webkit-details-marker {
+    display: none;
+}
+
+/* 開閉マーク */
+.calculator .basic-input-title::before {
+    content: "＋";
+    display: inline-block;
+    margin-right: 10px;
+}
+
+/* 展開時のマーク */
+.calculator .basic-input-panel[open] > .basic-input-title::before {
+    content: "－";
+}
+
+/* マウスを乗せたとき */
+.calculator .basic-input-title:hover {
+    background: #666666;
+}
+
+/* 展開部分 */
+.calculator .basic-input-panel[open] > .basic-input-grid {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 48px;
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 12px;
+    background: #333333;
+}
+
+/* 数字・演算ボタン */
+.calculator .basic-input-grid button {
+    display: block;
+    visibility: visible;
+
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+
+    box-sizing: border-box;
+
+    background: #e0e0e0;
+    color: #222222;
+
+    border: none;
+    border-radius: 5px;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+/* 16進数用の非表示ボタン */
+.calculator .basic-input-grid button[hidden] {
+    display: none !important;
+}
+
+/* 使用できない数字 */
+.calculator .basic-input-grid button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* 基本入力ボタンのホバー */
+.calculator .basic-input-grid button:hover:not(:disabled) {
+    background: #cccccc;
+}
+
+/* ＝ボタン */
+.calculator .basic-input-grid button.Equal {
+    background: #ff9500;
+    color: #ffffff;
+}
+
+/* 削除ボタン */
+.calculator .basic-input-grid button.Delete {
+    background: #c94b4b;
+    color: #ffffff;
+}
+
+
+/* =====================================
+   電卓全体のレスポンシブ対応・最終設定
+===================================== */
+
+/* ページ全体 */
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    width: 100%;
+    min-height: 100vh;
+    height: auto;
+
+    margin: 0;
+    padding: 12px 0 80px;
+
+    box-sizing: border-box;
+}
+
+/* 電卓本体 */
+.calculator {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 360px;
+    max-width: 95vw;
+
+    /* 高さ制限を解除 */
+    height: auto;
+    max-height: none;
+    min-height: 0;
+
+    /* 電卓内部ではなくページ全体をスクロール */
+    overflow: visible;
+
+    flex: 0 0 auto;
+    box-sizing: border-box;
+}
+
+/* 子要素が縮小されて消えることを防止 */
+.calculator > * {
+    flex-shrink: 0;
+}
+
+/* 基本入力パネル */
+.basic-input-panel {
+    flex-shrink: 0;
+}
+
+/* ボタンの表示領域 */
+.basic-input-grid {
+    flex-shrink: 0;
+}
+
+/* 狭い画面 */
+@media (max-width: 500px) {
+
+    body {
+        padding: 8px 0 80px;
+    }
+
+    .calculator {
+        width: 95vw;
+        max-width: 95vw;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .basic-input-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .calculator .basic-input-grid button {
+        height: 46px;
+        font-size: 16px;
+    }
+
+    .calculator .basic-input-title {
+        min-height: 48px;
+        font-size: 15px;
+    }
+}
+

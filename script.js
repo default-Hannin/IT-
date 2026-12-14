@@ -4,12 +4,16 @@ let canInputOperator = false;
 let canInputUnit = false;
 let currentNumberHasUnit = false;
 
+// 直前の計算結果を保存する
+let lastCalculationResult = null;
+
 
 const display = document.getElementById("display");
 const modeSelect = document.getElementById("calculator-mode");
 
 
 function updateInputAvailability() {
+
     const expression = display.value.replace(/,/g, "");
     const lastChar = expression.slice(-1);
 
@@ -17,16 +21,16 @@ function updateInputAvailability() {
     const hasCompletedNumber =
         /[0-9A-F)]$/i.test(lastChar);
 
-    // 演算子を削除して訂正できる状態か
+    // 演算子で終わっているか
     const hasTrailingOperator =
-        /[+\-*/&|^]$/.test(lastChar);
+        /(?:<<|>>|[+\-*/%&|^])$/.test(expression);
 
     canInputOperator =
         hasCompletedNumber || hasTrailingOperator;
 
     // 現在入力中の数値部分を取得
     const currentPart =
-        expression.split(/[+\-*/&|^()]/).pop().trim();
+        expression.split(/<<|>>|[+\-*/%&|^()]/).pop().trim();
 
     currentNumberHasUnit =
         /\b(bit|bits|byte|bytes)$/i.test(currentPart);
@@ -38,6 +42,13 @@ function updateInputAvailability() {
     // AND・OR・XOR
     document.querySelectorAll(".bitwise-operator").forEach(button => {
         button.disabled = !canInputOperator;
+    });
+
+    // シフト演算
+    document.querySelectorAll(".shift-operator").forEach(button => {
+        button.disabled =
+            !canInputOperator ||
+            getCurrentBase() === 10;
     });
 
     // bit・byte
@@ -89,8 +100,8 @@ function setTemporaryBase(base) {
 
     // 数字を入力できる位置か確認
     const canStartNumber =
-        expression === "" ||
-        /[+\-*/&|^(]$/.test(lastChar);
+          expression === "" ||
+          /(?:<<|>>|[+\-*/%&|^(])$/.test(expression);
 
     if (!canStartNumber) {
         alert("新しい数値を入力する位置で進数を選択してください。");
@@ -143,9 +154,6 @@ function updateDigitButtons(base) {
             button.hidden = base !== 16;
         }
     });
-
-    // 小数点は10進数だけで使用
-    document.getElementById("decimal-point").disabled = base !== 10;
 }
 
 
@@ -222,6 +230,7 @@ function parseBigIntNumber(value, defaultBase) {
 // 式全体を解析して計算する
 
 function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
+
     let position = 0;
 
     function skipSpaces() {
@@ -236,11 +245,14 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
 
         const start = position;
 
-        // 進数接頭辞の有無を確認
-        if (expression.slice(position, position + 2).toLowerCase() === "0b" ||
-            expression.slice(position, position + 2).toLowerCase() === "0o" ||
-            expression.slice(position, position + 2).toLowerCase() === "0x") {
+        // 進数接頭辞を確認
+        const prefix = expression.slice(position, position + 2).toLowerCase();
 
+        if (
+            prefix === "0b" ||
+            prefix === "0o" ||
+            prefix === "0x"
+        ) {
             position += 2;
 
             while (/[0-9a-f]/i.test(expression[position] || "")) {
@@ -302,7 +314,7 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
         return parsePrimary();
     }
 
-    // 掛け算・割り算
+    // 掛け算・割り算・余り
     function parseMultiply() {
         let value = parseUnary();
 
@@ -311,7 +323,11 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
 
             const op = expression[position];
 
-            if (op !== "*" && op !== "/") {
+            if (
+                op !== "*" &&
+                op !== "/" &&
+                op !== "%"
+            ) {
                 break;
             }
 
@@ -320,8 +336,11 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
             const right = parseUnary();
 
             if (op === "*") {
+
                 value *= right;
+
             } else {
+
                 if (right === 0n) {
                     throw new Error("0で割ることはできません");
                 }
@@ -334,7 +353,11 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
                     remainder: remainder
                 });
 
-                value = quotient;
+                if (op === "/") {
+                    value = quotient;
+                } else {
+                    value = remainder;
+                }
             }
         }
 
@@ -368,9 +391,32 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
         return value;
     }
 
+    // 左シフト・右シフト
+    function parseShift() {
+        let value = parseAdd();
+
+        while (true) {
+            skipSpaces();
+
+            const op = expression.slice(position, position + 2);
+
+            if (op !== "<<" && op !== ">>") {
+                break;
+            }
+
+            position += 2;
+
+            const right = parseAdd();
+
+            value = calculateShift(value, op, right);
+        }
+
+        return value;
+    }
+
     // AND
     function parseAnd() {
-        let value = parseAdd();
+        let value = parseShift();
 
         while (true) {
             skipSpaces();
@@ -381,7 +427,7 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
 
             position++;
 
-            value &= parseAdd();
+            value &= parseShift();
         }
 
         return value;
@@ -425,6 +471,7 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
         return value;
     }
 
+    // 計算開始
     const result = parseOr();
 
     skipSpaces();
@@ -484,16 +531,30 @@ function changeCalculatorMode(mode) {
 
 // モード変更イベント
 modeSelect.addEventListener("change", function() {
+
+    // 選択されたモードを反映
     changeCalculatorMode(this.value);
+
+    // セレクトボックスからフォーカスを外す
+    this.blur();
+
+    // 電卓の入力欄へフォーカスを戻す
+    display.focus();
 });
 
 // 入力処理
 
 function appendValue(value) {
-    const operators = ["+", "-", "*", "/", "&", "|", "^"];
+
+    const operators = [
+        "<<", ">>",
+        "+", "-", "*", "/", "%",
+        "&", "|", "^"
+    ];
 
     // 計算後に新しい数字を入力したら表示をリセット
     if (display.dataset.calculated === "true") {
+
         if (!operators.includes(value) && value !== ")") {
             clearDisplay();
         }
@@ -504,11 +565,19 @@ function appendValue(value) {
     const base = getCurrentBase();
     const activeBase = temporaryBase || base;
 
-    let expression = display.value.replace(/,/g, "");
-    const lastChar = expression.slice(-1);
+    // 10進数モードではシフト演算を禁止
+    if (
+        (value === "<<" || value === ">>") &&
+        base === 10
+    ) {
+        return;
+    }
 
-    // 現在の進数に合わない数字を拒否
+    let expression = display.value.replace(/,/g, "");
+
+    // 数字の入力制限
     if (/^[0-9A-F]$/i.test(value)) {
+
         const digit = parseInt(value, 16);
 
         if (digit >= activeBase) {
@@ -516,14 +585,14 @@ function appendValue(value) {
         }
     }
 
-    // 小数点は10進数の数値だけに許可
+    // 小数点は10進数のみ
     if (value === ".") {
+
         if (activeBase !== 10) {
             return;
         }
 
-        const currentNumber =
-            expression.split(/[+\-*/&|^()]/).pop();
+        const currentNumber = expression.split(/<<|>>|[+\-*/%&|^()]/).pop();
 
         if (currentNumber.includes(".")) {
             return;
@@ -536,20 +605,30 @@ function appendValue(value) {
 
     // 演算子の入力
     if (operators.includes(value)) {
+
         if (expression === "" && value !== "-") {
             return;
         }
 
-        if (operators.includes(lastChar)) {
-            // マイナスは負数入力として許可
-            if (value === "-" && lastChar !== "-") {
+        // 直前の演算子を取得（2文字演算子を優先）
+        const lastOperator = operators.find(op =>
+            expression.endsWith(op)
+        );
+
+        if (lastOperator) {
+
+            // 演算子の後に負数を入力する場合
+            if (value === "-" && lastOperator !== "-") {
                 updateDisplay(expression + value);
                 resetTemporaryBase();
                 return;
             }
 
-            // 直前の演算子を置き換える
-            expression = expression.slice(0, -1);
+            // 直前の演算子を削除
+            expression = expression.slice(
+                0,
+                -lastOperator.length
+            );
         }
 
         updateDisplay(expression + value);
@@ -563,16 +642,16 @@ function appendValue(value) {
 
     // 閉じ括弧の簡易制限
     if (value === ")") {
+
         if (!expression.includes("(")) {
             return;
         }
 
-        if (!/[0-9A-F)]$/i.test(lastChar)) {
+        if (!/[0-9A-F)]$/i.test(expression.slice(-1))) {
             return;
         }
     }
 
-    // 開き括弧の後に入力する場合はそのまま追加
     updateDisplay(expression + value);
 
     updateInputAvailability();
@@ -608,7 +687,7 @@ function deleteLast() {
     renderDisplay();
 
     // 現在の数値部分を確認
-    const current = expression.split(/[+\-*/&|^()]/).pop();
+    const current = expression.split(/[+\-*/%&|^()]/).pop();
 
     currentNumberHasPrefix =
         /^0[bBoOxX]/.test(current);
@@ -756,7 +835,11 @@ function evaluateExpression(expression) {
 
         let value = parseUnary();
 
-        while (peek() === "*" || peek() === "/") {
+        while (
+            peek() === "*" ||
+            peek() === "/" ||
+            peek() === "%"
+        ) {
 
             const operator = consume();
 
@@ -768,13 +851,22 @@ function evaluateExpression(expression) {
 
             } else {
 
-                if (right === 0n || right === 0) {
-                    throw new Error("0では割れません");
-                }
+               if (right === 0) {
+                   throw new Error("0では割れません");
+               }
 
-                value /= right;
+               if (operator === "/") {
+
+                   // 商のみを返す
+                   value /= right;
+
+               } else if (operator === "%") {
+
+                     // 余りのみを返す
+                     value %= right;
+               }
             }
-        }
+}
 
         return value;
     }
@@ -883,7 +975,7 @@ function formatExpressionForDisplay(expression) {
 
     // 演算子の直前にある数値に進数名を付ける
     let formatted = expression.replace(
-        /(0[bB][01]+|0[oO][0-7]+|0[xX][0-9a-fA-F]+|[0-9][0-9,]*(?:\.[0-9]+)?)(?=\s*[+\-*\/&|^])/g,
+        /(0[bB][01]+|0[oO][0-7]+|0[xX][0-9a-fA-F]+|[0-9][0-9,]*(?:\.[0-9]+)?)(?=\s*(?:<<|>>|[+\-*\/%&|^]))/g,
 
         function(token) {
 
@@ -913,11 +1005,14 @@ function formatExpressionForDisplay(expression) {
         .replace(/0o/gi, "")
         .replace(/0x/gi, "");
 
-    // ビット演算子を文字に変換
+    // 演算子を画面表示用に変換
     formatted = formatted
-        .replace(/&/g, " AND ")
-        .replace(/\|/g, " OR ")
-        .replace(/\^/g, " XOR ");
+         .replace(/\*/g, " × ")
+         .replace(/\//g, " ÷ ")
+         .replace(/%/g, " % ")
+         .replace(/&/g, " AND ")
+         .replace(/\|/g, " OR ")
+         .replace(/\^/g, " XOR ");
 
     return formatted;
 }
@@ -1078,6 +1173,7 @@ function calculate() {
 
     const hasPrefix = /0[bBoOxX]/i.test(expression);
     const hasBitwiseOperator = /[&|^]/.test(expression);
+    const hasShiftOperator = /<<|>>/.test(expression);
     const hasDecimalPoint = expression.includes(".");
 
     try {
@@ -1096,10 +1192,15 @@ function calculate() {
 
         // BigInt整数計算を使うかどうか
         const useBigInt =
-            hasPrefix ||
-            mode !== "decimal" ||
-            hasBitwiseOperator ||
-            selectedDivisionMode === "remainder";
+             hasPrefix ||
+             mode !== "decimal" ||
+             hasBitwiseOperator ||
+             hasShiftOperator ||
+             selectedDivisionMode === "remainder";
+
+        if (hasShiftOperator && mode === "decimal") {
+            throw new Error("シフト演算はITモードで使用してください");
+        }
 
         if (useBigInt) {
             // 商＋余り方式では小数を扱わない
@@ -1166,6 +1267,18 @@ function calculate() {
         // 計算結果を内部ディスプレイに保存
         display.value = String(resultText);
 
+        // 次回の計算で再利用できるように保存
+        // 計算結果の進数を接頭辞で保持し、別の進数モードでも値を正しく扱う
+        if (outputBase === 2) {
+            lastCalculationResult = "0b" + result.toString(2);
+        } else if (outputBase === 8) {
+            lastCalculationResult = "0o" + result.toString(8);
+        } else if (outputBase === 16) {
+            lastCalculationResult = "0x" + result.toString(16).toUpperCase();
+        } else {
+            lastCalculationResult = String(result);
+        }
+
         // 計算結果の進数を保存
         display.dataset.resultBase = String(outputBase);
 
@@ -1195,23 +1308,6 @@ function calculate() {
         alert("計算エラー：" + error.message);
     }
 }
-
-
-
-function updateBitwiseControls() {
-    const mode = document.getElementById("calculator-mode").value;
-    const isNonDecimal = mode !== "decimal";
-
-    document.querySelectorAll(".non-decimal-only").forEach(element => {
-        element.classList.toggle("active", isNonDecimal);
-    });
-}
-
-document.getElementById("calculator-mode")
-    .addEventListener("change", updateBitwiseControls);
-
-// ページを開いたときにも設定
-updateBitwiseControls();
 
 // 初期設定
 changeCalculatorMode("decimal");
@@ -1608,6 +1704,7 @@ function formatHistoryExpression(expression, defaultBase) {
     formatted = formatted
         .replace(/\*/g, " × ")
         .replace(/\//g, " ÷ ")
+        .replace(/%/g, " % ")
         .replace(/\+/g, " + ")
         .replace(/-/g, " - ")
         .replace(/&/g, " AND ")
@@ -1812,9 +1909,10 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 
-/* =====================================
-   キーボード入力機能・セレクトボックス対応版
-===================================== */
+/* =========================================
+   キーボード専用入力機能
+   画面上の数字・演算子ボタンに依存しない
+========================================= */
 
 function handleCalculatorKeyboard(event) {
 
@@ -1823,105 +1921,352 @@ function handleCalculatorKeyboard(event) {
 
     const target = event.target;
 
-    // 進数モードのセレクトボックスに
-    // フォーカスがあっても入力を許可する
-    const isCalculatorModeSelect =
-        target.id === "calculator-mode";
-
-    // その他の入力欄を操作中は処理しない
+    // セレクトボックスなどの操作中は、ブラウザ標準の動作を優先する
+    // モード選択中に矢印キーや数字キーを横取りしない
     if (
-        !isCalculatorModeSelect &&
         target.matches(
-            "input:not(#display), textarea, select"
-        )
+            "select, textarea, input:not(#display), button"
+        ) ||
+        target.isContentEditable
     ) {
         return;
     }
 
-    // 編集可能な領域では処理しない
-    if (target.isContentEditable) return;
+    // Ctrl・Alt・Metaとの組み合わせはブラウザに任せる
+    if (event.ctrlKey || event.altKey || event.metaKey) {
+        return;
+    }
 
     const key = event.key;
 
-    // 数字入力
+    // Tabキーまたは上矢印キーで前回の計算結果を呼び出す
+    if (
+        key === "Tab" ||
+        key === "ArrowUp"
+    ) {
+        if (lastCalculationResult !== null) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            recallLastCalculationResult();
+            return;
+        }
+    }
+
+    // 数字
     const isNumber = /^[0-9]$/.test(key);
 
-    // 16進数用 A～F
+    // 16進数のA～F
     const isHexLetter = /^[a-f]$/i.test(key);
 
     // 演算子・括弧・小数点
-    const isOperator = [
-        "+", "-", "*", "/", ".",
-        "(", ")", "&", "|", "^"
-    ].includes(key);
+    const operatorMap = {
+        "+": "+",
+        "-": "-",
+        "*": "*",
+        "/": "/",
+        "%": "%",
+        ".": ".",
+        ",": ".",
+        "(": "(",
+        ")": ")",
+        "&": "&",
+        "|": "|",
+        "^": "^",
 
-    // 電卓操作キー
-    const isCommand = [
-        "Enter", "=", "Backspace", "Escape"
-    ].includes(key);
+        // シフト演算
+        "<": "<<",
+        ">": ">>"
+    };
 
-    // 対象外のキーは通常どおり動作させる
+    const isOperator =
+        Object.prototype.hasOwnProperty.call(operatorMap, key);
+
+    // 操作キー
+    const isEnter = key === "Enter";
+    const isDelete = key === "Backspace";
+    const isClear = key === "Escape";
+    const isEquals = key === "=";
+
+    // 電卓で使用しないキーは通常動作に任せる
     if (
         !isNumber &&
         !isHexLetter &&
         !isOperator &&
-        !isCommand
+        !isEnter &&
+        !isDelete &&
+        !isClear &&
+        !isEquals
     ) {
         return;
     }
 
-    // セレクトボックスの標準操作を防ぐ
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    // 数字入力
     if (isNumber) {
         appendValue(key);
         return;
     }
 
-    // 16進数入力
     if (isHexLetter) {
         appendValue(key.toUpperCase());
         return;
     }
 
-    // 演算子・括弧・小数点・ビット演算
     if (isOperator) {
-        appendValue(key);
+        appendValue(operatorMap[key]);
         return;
     }
 
-    // 1文字削除
-    if (key === "Backspace") {
+    if (isDelete) {
         deleteLast();
         return;
     }
 
-    // 全消去
-    if (key === "Escape") {
+    if (isClear) {
         clearDisplay();
         return;
     }
 
-    // 計算実行
-    if (key === "Enter" || key === "=") {
+    if (isEnter || isEquals) {
         calculate();
         return;
     }
 }
 
-
-// キャプチャ段階でキーボードイベントを取得
-document.removeEventListener(
-    "keydown",
-    handleCalculatorKeyboard,
-    true
-);
-
+// イベント登録
 document.addEventListener(
     "keydown",
     handleCalculatorKeyboard,
     true
 );
 
+
+/* =====================================
+   モードレスヘルプウィンドウ
+===================================== */
+
+const helpWindow = document.getElementById("help-window");
+const helpOpenButton = document.getElementById("help-open-button");
+const helpCloseButton = document.getElementById("help-close-button");
+const helpHeader = document.getElementById("help-header");
+
+
+// ヘルプを開く
+function openHelp() {
+
+    if (!helpWindow) return;
+
+    helpWindow.hidden = false;
+
+    helpWindow.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+}
+
+
+// ヘルプを閉じる
+function closeHelp() {
+
+    if (!helpWindow) return;
+
+    helpWindow.hidden = true;
+
+    helpWindow.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+}
+
+
+// ヘルプの開閉切り替え
+function toggleHelp() {
+
+    if (!helpWindow) return;
+
+    if (helpWindow.hidden) {
+        openHelp();
+    } else {
+        closeHelp();
+    }
+}
+
+
+// 画面上の？ボタン
+if (helpOpenButton) {
+
+    helpOpenButton.addEventListener("click", function() {
+        toggleHelp();
+    });
+
+}
+
+
+// 画面上の×ボタン
+if (helpCloseButton) {
+
+    helpCloseButton.addEventListener("click", function() {
+        closeHelp();
+    });
+
+}
+
+
+// キーボードの ? または F1 で開閉
+document.addEventListener("keydown", function(event) {
+
+    if (event.isComposing) return;
+
+    const target = event.target;
+
+    // 文字入力中のフォームではヘルプショートカットを無効にする
+    if (
+        target.matches("textarea, input:not(#display)") ||
+        target.isContentEditable
+    ) {
+        return;
+    }
+
+    // ? または F1
+    if (
+        event.key === "?" ||
+        event.key === "F1"
+    ) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (!event.repeat) {
+            toggleHelp();
+        }
+    }
+
+}, false);
+
+
+
+// =====================================
+// タイトルバーをドラッグして移動
+// =====================================
+
+let helpDragging = false;
+let helpDragOffsetX = 0;
+let helpDragOffsetY = 0;
+
+helpHeader.addEventListener("pointerdown", function(event) {
+
+    // 閉じるボタンを押した場合は移動しない
+    if (event.target.closest("button")) return;
+
+    helpDragging = true;
+
+    const rect = helpWindow.getBoundingClientRect();
+
+    helpDragOffsetX = event.clientX - rect.left;
+    helpDragOffsetY = event.clientY - rect.top;
+
+    helpHeader.setPointerCapture(event.pointerId);
+
+    event.preventDefault();
+});
+
+
+helpHeader.addEventListener("pointermove", function(event) {
+
+    if (!helpDragging) return;
+
+    const maxLeft = window.innerWidth - helpWindow.offsetWidth;
+    const maxTop = window.innerHeight - helpWindow.offsetHeight;
+
+    const newLeft = Math.max(
+        0,
+        Math.min(
+            event.clientX - helpDragOffsetX,
+            maxLeft
+        )
+    );
+
+    const newTop = Math.max(
+        0,
+        Math.min(
+            event.clientY - helpDragOffsetY,
+            maxTop
+        )
+    );
+
+    helpWindow.style.left = newLeft + "px";
+    helpWindow.style.top = newTop + "px";
+});
+
+
+function stopHelpDragging() {
+    helpDragging = false;
+}
+
+helpHeader.addEventListener("pointerup", stopHelpDragging);
+helpHeader.addEventListener("pointercancel", stopHelpDragging);
+
+// 直前の計算結果を入力欄に呼び出す
+function recallLastCalculationResult() {
+
+    if (lastCalculationResult === null) {
+        return;
+    }
+
+    // 現在の入力式を取得
+    const expression = display.value.replace(/,/g, "");
+
+    // 直前の文字を取得
+    const lastChar = expression.slice(-1);
+
+    // 入力欄が空、または計算直後なら結果だけを代入
+    if (
+        expression === "" ||
+        display.dataset.calculated === "true"
+    ) {
+        updateDisplay(lastCalculationResult);
+    }
+
+    // 演算子または開き括弧の後なら、式の末尾に結果を追加
+    else if (/(?:<<|>>|[+\-*/%&|^(])$/.test(expression)) {
+        updateDisplay(expression + lastCalculationResult);
+    }
+
+    // 数値などの入力途中なら、結果で置き換える
+    else {
+        updateDisplay(lastCalculationResult);
+    }
+
+    // 計算結果ではなく、入力中の式として扱う
+    display.dataset.calculated = "false";
+
+    // 進数入力状態を通常に戻す
+    resetTemporaryBase();
+
+    renderDisplay();
+
+    display.scrollLeft = display.scrollWidth;
+
+    updateInputAvailability();
+}
+
+// シフト演算
+function calculateShift(left, operator, right) {
+    // シフト演算はBigIntで処理する
+    const shiftCount = BigInt(right);
+
+    if (shiftCount < 0n) {
+        throw new Error("シフト数に負の値は指定できません");
+    }
+
+    if (operator === "<<") {
+        return left << shiftCount;
+    }
+
+    if (operator === ">>") {
+        return left >> shiftCount;
+    }
+
+    throw new Error("未対応のシフト演算子です");
+}
