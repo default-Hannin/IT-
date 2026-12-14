@@ -242,9 +242,14 @@
                 <button type="button" class="Close"
                         onclick="appendValue(')')">)</button>
 
-                <button type="button" class="Period"
-                        id="decimal-point"
-                        onclick="appendValue('.')">.</button>
+                <button
+                    type="button"
+                    class="Period decimal-only"
+                    id="decimal-point"
+                    onclick="appendValue('.')"
+                >
+                    .
+                </button>
 
 
                 <!-- 6行目：16進数用 A～D -->
@@ -290,37 +295,60 @@
            <button class="non-decimal-only xor bitwise-operator"
                    onclick="appendValue('^')">XOR</button>
                   
-            <!-- シフト演算ボタン -->
+            
+            <!-- 左シフト -->
+            <button
+                type="button"
+                class="non-decimal-only shift-operator"
+                onclick="appendShiftOperator('<<')"
+            >
+                <<
+            </button>
+
+            <!-- 右シフト -->
+            <button
+                type="button"
+                class="non-decimal-only shift-operator"
+                onclick="appendShiftOperator('>>')"
+            >
+                >>
+            </button>
+
+
+           
+            <!-- プログラマモード専用：進数入力ボタン -->
+            <div class="base-input-buttons programmer-only">
+
             <button
                type="button"
-               class="bitwise-operator shift-operator non-decimal-only"
-               onclick="appendValue('<<')"
+               onclick="setTemporaryBase(10)"
             >
-               <<
+               10進数入力
             </button>
 
             <button
-               type="button"
-               class="bitwise-operator shift-operator non-decimal-only"
-               onclick="appendValue('>>')"
+                type="button"
+                onclick="setTemporaryBase(2)"
             >
-               >>
+                2進数入力
             </button>
 
-           <!-- 一時的な進数入力ボタン -->
-             <div class="base-input-buttons">
-              <button onclick="setTemporaryBase(2)">
-                    2進数入力
-              </button>
+            <button
+                type="button"
+                onclick="setTemporaryBase(8)"
+            >
+                8進数入力
+            </button>
 
-              <button onclick="setTemporaryBase(8)">
-                    8進数入力
-              </button>
+            <button
+                type="button"
+                onclick="setTemporaryBase(16)"
+            >
+                16進数入力
+            </button>
 
-                <button onclick="setTemporaryBase(16)">
-                    16進数入力
-                </button>
-             </div>
+        </div>
+
 
         </div> <!-- ★ buttonsをここで閉じる -->
 
@@ -328,12 +356,36 @@
                        通常の進数入力
             </div>
 
-           <select id="calculator-mode" class="pos-mode">
-             <option value="decimal">10進数モード</option>
-             <option value="binary">2進数モード</option>
-             <option value="octal">8進数モード</option>
-             <option value="hexadecimal">16進数モード</option>
-            </select>
+           
+        <!-- モード切り替え -->
+        <div class="mode-switch">
+
+             <button
+                type="button"
+                id="decimal-mode-button"
+                class="mode-button"
+                onclick="changeCalculatorMode('decimal')"
+            >
+                10進数モード
+            </button>
+
+            <button
+               type="button"
+               id="programmer-mode-button"
+               class="mode-button"
+               onclick="changeCalculatorMode('programmer')"
+            >
+               プログラマモード
+            </button>
+
+        </div>
+
+        <!-- 既存JavaScriptとの互換性維持用 -->
+        <select id="calculator-mode" hidden>
+           <option value="decimal">10進数モード</option>
+           <option value="programmer">プログラマモード</option>
+        </select>
+
 
             <!-- 11行目：出力進数 -->
             <div id="output-base-area" class="non-decimal-only">

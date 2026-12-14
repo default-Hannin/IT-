@@ -12,26 +12,38 @@ const display = document.getElementById("display");
 const modeSelect = document.getElementById("calculator-mode");
 
 
+
+
 function updateInputAvailability() {
 
-    const expression = display.value.replace(/,/g, "");
-    const lastChar = expression.slice(-1);
+    const expression =
+        display.value.replace(/,/g, "").trim();
 
-    // 数字または閉じ括弧で終わっているか
-    const hasCompletedNumber =
-        /[0-9A-F)]$/i.test(lastChar);
+    // 実際に数値が入力されているか判定
+    const hasOperand =
+        hasCompletedOperandAtEnd(expression);
 
-    // 演算子で終わっているか
-    const hasTrailingOperator =
-        /(?:<<|>>|[+\-*/%&|^])$/.test(expression);
+    // AND・OR・XOR
+    document.querySelectorAll(".bitwise-operator").forEach(button => {
 
-    canInputOperator =
-        hasCompletedNumber || hasTrailingOperator;
+        button.disabled =
+            modeSelect.value !== "programmer" ||
+            !hasOperand;
+    });
 
-    // 現在入力中の数値部分を取得
+    // 左シフト・右シフト
+    document.querySelectorAll(".shift-operator").forEach(button => {
+
+        button.disabled =
+            modeSelect.value !== "programmer" ||
+            !hasOperand;
+    });
+
+    // 現在入力中の数値部分
     const currentPart =
         expression.split(/<<|>>|[+\-*/%&|^()]/).pop().trim();
 
+    // bit・byteの入力状態
     currentNumberHasUnit =
         /\b(bit|bits|byte|bytes)$/i.test(currentPart);
 
@@ -39,23 +51,12 @@ function updateInputAvailability() {
         /\d$/.test(currentPart) &&
         !currentNumberHasUnit;
 
-    // AND・OR・XOR
-    document.querySelectorAll(".bitwise-operator").forEach(button => {
-        button.disabled = !canInputOperator;
-    });
-
-    // シフト演算
-    document.querySelectorAll(".shift-operator").forEach(button => {
-        button.disabled =
-            !canInputOperator ||
-            getCurrentBase() === 10;
-    });
-
-    // bit・byte
     document.querySelectorAll(".unit-button").forEach(button => {
         button.disabled = !canInputUnit;
     });
 }
+
+
 
 
 function appendUnit(unit) {
@@ -80,78 +81,118 @@ let currentNumberHasPrefix = false;
 // 一時的な進数を設定
 
 
+
+
+// =====================================
+// 一時的な進数入力を設定
+// =====================================
+
 function setTemporaryBase(base) {
+
+    // プログラマモード以外では使用不可
+    if (modeSelect.value !== "programmer") {
+        return;
+    }
+
     const prefixes = {
+        10: "",
         2: "0b",
         8: "0o",
         16: "0x"
     };
 
     const names = {
+        10: "10進数",
         2: "2進数",
         8: "8進数",
         16: "16進数"
     };
 
-    if (!prefixes[base]) return;
+    if (!Object.prototype.hasOwnProperty.call(prefixes, base)) {
+        return;
+    }
 
-    const expression = display.value.replace(/,/g, "");
-    const lastChar = expression.slice(-1);
+    let expression = display.value.replace(/,/g, "");
 
-    // 数字を入力できる位置か確認
+    // 現在の入力末尾に、数字のない進数接頭辞だけがあるか確認
+    const prefixOnlyMatch = expression.match(/0[bBoOxX]$/);
+
+    if (prefixOnlyMatch) {
+
+        // 進数接頭辞だけを取り除く
+        // 例：12+0b → 12+
+        expression = expression.slice(0, -2);
+    }
+
+    // 新しい数値を入力できる位置か確認
     const canStartNumber =
-          expression === "" ||
-          /(?:<<|>>|[+\-*/%&|^(])$/.test(expression);
+        expression === "" ||
+        /(?:<<|>>|[+\-*/%&|^(])$/.test(expression);
 
     if (!canStartNumber) {
-        alert("新しい数値を入力する位置で進数を選択してください。");
+
+        // 数字がすでに入力されている場合は変更しない
+        alert("数字が入力されていない位置で進数を変更してください。");
+
+        display.focus();
         return;
     }
 
-    // 接頭辞の二重入力を防止
-    if (currentNumberHasPrefix) {
-        return;
-    }
-
+    // 一時進数を設定
     temporaryBase = base;
-    currentNumberHasPrefix = true;
 
+    currentNumberHasPrefix = base !== 10;
+
+    // 入力状態の字幕を変更
     document.getElementById("input-base-status").textContent =
         names[base] + "入力中";
 
+    // 数字ボタンの使用可能状態を変更
     updateDigitButtons(base);
 
-    // 接頭辞はここで一度だけ追加する
+    // 接頭辞を付け直す
     updateDisplay(expression + prefixes[base]);
+
+    // 入力状態を更新
+    updateInputAvailability();
+
+    // ★重要：入力欄にフォーカスを戻す
+    display.focus();
 }
 
 
 
-
-// 一時的な進数を解除
-
+// 一時的な進数入力を解除
 function resetTemporaryBase() {
+
     temporaryBase = null;
     currentNumberHasPrefix = false;
 
     document.getElementById("input-base-status").textContent =
         "通常の進数入力";
 
-    // 現在選択されている通常モードの表示状態だけを復元する
     updateDigitButtons(getCurrentBase());
 }
 
 
+// 数字ボタンの有効・無効と表示を設定
 function updateDigitButtons(base) {
+
     document.querySelectorAll("[data-digit]").forEach(button => {
+
         const digit = button.dataset.digit;
         const value = parseInt(digit, 16);
 
+        // 現在の進数で使用できない数字を無効化
         button.disabled = value >= base;
 
         // A～Fは16進数入力時だけ表示
         if (/^[A-F]$/i.test(digit)) {
+
             button.hidden = base !== 16;
+
+            // 16進数入力時以外は使用不可
+            button.disabled = base !== 16;
         }
     });
 }
@@ -161,25 +202,19 @@ function updateDigitButtons(base) {
 // 進数設定
 let calculatorMode = "decimal";
 
+// 2つのモードに統合
 const numberBases = {
     decimal: 10,
-    binary: 2,
-    octal: 8,
-    hexadecimal: 16
+    programmer: 10
 };
 
-// 進数モードの取得
+// 現在の基本進数を取得
 function getCurrentBase() {
-    const mode = document.getElementById("calculator-mode").value;
 
-    const bases = {
-        decimal: 10,
-        binary: 2,
-        octal: 8,
-        hexadecimal: 16
-    };
+    const mode = modeSelect.value;
 
-    return bases[mode];
+    // プログラマモードの通常入力も10進数
+    return numberBases[mode] || 10;
 }
 
 // 進数を指定して数値をBigIntに変換
@@ -487,60 +522,76 @@ function evaluateBitwiseExpression(expression, defaultBase, divisions = []) {
 }
 
 
+// ===================================
 // モード切り替え
+// ===================================
 
 function changeCalculatorMode(mode) {
-    if (!numberBases[mode]) return;
+
+    if (!numberBases.hasOwnProperty(mode)) {
+        return;
+    }
 
     calculatorMode = mode;
 
-    const base = numberBases[mode];
+    // 非表示のセレクトボックスにも現在のモードを反映
+    modeSelect.value = mode;
 
-    // 通常モードの数字ボタンを設定
-    updateDigitButtons(base);
+    const isProgrammer = mode === "programmer";
 
-    // 非10進数用の機能を表示・非表示
-    const isNonDecimal = mode !== "decimal";
-
+    // プログラマモード専用の機能
     document.querySelectorAll(".non-decimal-only").forEach(element => {
-        element.classList.toggle("active", isNonDecimal);
+        element.classList.toggle("active", isProgrammer);
     });
 
-    // 出力進数を現在のモードに合わせる
-    const outputBase = document.getElementById("output-base");
+    document.querySelectorAll(".programmer-only").forEach(element => {
+        element.classList.toggle("active", isProgrammer);
+    });
 
-    if (mode !== "decimal") {
-        outputBase.value = String(base);
-    }
+    // 10進数モード専用の機能
+    document.querySelectorAll(".decimal-only").forEach(element => {
+        element.classList.toggle("active", !isProgrammer);
+    });
 
-    // 結果の進数ラベル
-    document.getElementById("result-base-label").textContent =
-        "入力モード：" + base + "進数";
-
-    // 一時入力モードは解除
+    // 一時進数入力を解除
     temporaryBase = null;
     currentNumberHasPrefix = false;
 
     document.getElementById("input-base-status").textContent =
         "通常の進数入力";
 
-    updateDigitButtons(base);
+    // 数字ボタンの状態を初期化
+    updateDigitButtons(10);
+
+    // モード表示
+    document.getElementById("result-base-label").textContent =
+        isProgrammer
+            ? "入力モード：プログラマ"
+            : "入力モード：10進数";
+
+    // モード切り替えボタンの選択状態
+    document.getElementById("decimal-mode-button")
+        .classList.toggle("selected", !isProgrammer);
+
+    document.getElementById("programmer-mode-button")
+        .classList.toggle("selected", isProgrammer);
+
     updateInputAvailability();
+
+    if (typeof updateBitwiseControls === "function") {
+        updateBitwiseControls();
+    }
+
+    // モード切り替え後は入力欄にフォーカスを戻す
+    display.focus();
 }
 
-
-// モード変更イベント
+// セレクトボックスから変更された場合にも対応
 modeSelect.addEventListener("change", function() {
-
-    // 選択されたモードを反映
     changeCalculatorMode(this.value);
-
-    // セレクトボックスからフォーカスを外す
-    this.blur();
-
-    // 電卓の入力欄へフォーカスを戻す
     display.focus();
 });
+
 
 // 入力処理
 
@@ -551,6 +602,18 @@ function appendValue(value) {
         "+", "-", "*", "/", "%",
         "&", "|", "^"
     ];
+
+    // ビット演算子は、数値入力後にのみ追加可能
+    if (
+        ["&", "|", "^"].includes(value) &&
+        (
+            modeSelect.value !== "programmer" ||
+            !hasCompletedOperandAtEnd(display.value)
+        )
+    ) {
+        updateInputAvailability();
+        return;
+    }
 
     // 計算後に新しい数字を入力したら表示をリセット
     if (display.dataset.calculated === "true") {
@@ -568,9 +631,9 @@ function appendValue(value) {
     // 10進数モードではシフト演算を禁止
     if (
         (value === "<<" || value === ">>") &&
-        base === 10
+         modeSelect.value !== "programmer"
     ) {
-        return;
+         return;
     }
 
     let expression = display.value.replace(/,/g, "");
@@ -585,14 +648,19 @@ function appendValue(value) {
         }
     }
 
-    // 小数点は10進数のみ
+    // 小数点は10進数モードのみ
     if (value === ".") {
+
+        if (modeSelect.value !== "decimal") {
+            return;
+        }
 
         if (activeBase !== 10) {
             return;
         }
 
-        const currentNumber = expression.split(/<<|>>|[+\-*/%&|^()]/).pop();
+        const currentNumber =
+            expression.split(/<<|>>|[+\-*/%&|^()]/).pop();
 
         if (currentNumber.includes(".")) {
             return;
@@ -659,18 +727,32 @@ function appendValue(value) {
 
 
 // 全消去
+
 function clearDisplay() {
 
+    // 表示を全消去
     display.value = "";
 
     display.dataset.calculated = "false";
 
+    // 一時進数入力を解除
     resetTemporaryBase();
 
+    // 表示を更新
     renderDisplay();
 
     delete display.dataset.resultBase;
+
+    // 数字ボタンを10進数入力状態に戻す
+    updateDigitButtons(10);
+
+    // 入力状態を更新
+    updateInputAvailability();
+
+    // 入力欄にフォーカスを戻す
+    display.focus();
 }
+
 
 
 function deleteLast() {
@@ -969,53 +1051,60 @@ function updateDisplay(value) {
 // 画面表示用の式を作成
 // =================================
 
+
 function formatExpressionForDisplay(expression) {
 
     const defaultBase = getCurrentBase();
 
-    // 演算子の直前にある数値に進数名を付ける
-    let formatted = expression.replace(
-        /(0[bB][01]+|0[oO][0-7]+|0[xX][0-9a-fA-F]+|[0-9][0-9,]*(?:\.[0-9]+)?)(?=\s*(?:<<|>>|[+\-*\/%&|^]))/g,
+    let formatted = expression;
 
-        function(token) {
+    // プログラマモードだけ進数名を表示する
+    if (modeSelect.value === "programmer") {
 
-            let base = defaultBase;
-            let number = token;
+        formatted = expression.replace(
+            /(0[bB][01]+|0[oO][0-7]+|0[xX][0-9a-fA-F]+|[0-9][0-9,]*(?:\.[0-9]+)?)(?=\s*(?:<<|>>|[+\-*\/%&|^]))/g,
 
-            if (/^0b/i.test(token)) {
-                base = 2;
-                number = token.slice(2);
+            function(token) {
 
-            } else if (/^0o/i.test(token)) {
-                base = 8;
-                number = token.slice(2);
+                let base = defaultBase;
+                let number = token;
 
-            } else if (/^0x/i.test(token)) {
-                base = 16;
-                number = token.slice(2);
+                if (/^0b/i.test(token)) {
+                    base = 2;
+                    number = token.slice(2);
+
+                } else if (/^0o/i.test(token)) {
+                    base = 8;
+                    number = token.slice(2);
+
+                } else if (/^0x/i.test(token)) {
+                    base = 16;
+                    number = token.slice(2);
+                }
+
+                return number + "(" + base + "進数)";
             }
+        );
+    }
 
-            return number + "(" + base + "進数)";
-        }
-    );
-
-    // 演算子の後や式の末尾にある接頭辞も非表示にする
+    // 接頭辞は画面表示から隠す
     formatted = formatted
         .replace(/0b/gi, "")
         .replace(/0o/gi, "")
         .replace(/0x/gi, "");
 
-    // 演算子を画面表示用に変換
+    // 演算子の表示変換
     formatted = formatted
-         .replace(/\*/g, " × ")
-         .replace(/\//g, " ÷ ")
-         .replace(/%/g, " % ")
-         .replace(/&/g, " AND ")
-         .replace(/\|/g, " OR ")
-         .replace(/\^/g, " XOR ");
+        .replace(/\*/g, " × ")
+        .replace(/\//g, " ÷ ")
+        .replace(/%/g, " % ")
+        .replace(/&/g, " AND ")
+        .replace(/\|/g, " OR ")
+        .replace(/\^/g, " XOR ");
 
     return formatted;
 }
+
 
 
 // =================================
@@ -2269,4 +2358,141 @@ function calculateShift(left, operator, right) {
     }
 
     throw new Error("未対応のシフト演算子です");
+}
+
+
+
+function appendShiftOperator(operator) {
+
+    // 対応する演算子だけ受け付ける
+    if (operator !== "<<" && operator !== ">>") {
+        return;
+    }
+
+    // プログラマモード以外では使用不可
+    if (modeSelect.value !== "programmer") {
+        return;
+    }
+
+    // 実際の数値が入力されていなければ拒否
+    if (!hasCompletedOperandAtEnd(display.value)) {
+        updateInputAvailability();
+        return;
+    }
+
+    const expression =
+        display.value.replace(/,/g, "").trim();
+
+    // 空欄では入力できない
+    if (expression === "") {
+        return;
+    }
+
+    // 数字または閉じ括弧の直後だけ許可
+    if (!/[0-9A-F)]$/i.test(expression)) {
+        return;
+    }
+
+    // シフト演算子を追加
+    updateDisplay(expression + operator);
+
+    // 一時進数指定を解除
+    temporaryBase = null;
+    currentNumberHasPrefix = false;
+
+    document.getElementById("input-base-status").textContent =
+        "通常の進数入力";
+
+    // 入力状態を更新
+    updateDigitButtons(10);
+    updateInputAvailability();
+}
+
+
+// =====================================
+// ボタンクリック後のフォーカス管理
+// =====================================
+
+document.addEventListener("click", function(event) {
+
+    const clickedButton = event.target.closest(
+        ".buttons button, " +
+        ".base-input-buttons button, " +
+        ".mode-switch button"
+    );
+
+    if (!clickedButton) {
+        return;
+    }
+
+    // ダイアログやヘルプ内のボタンは対象外
+    if (
+        clickedButton.closest("#help-window") ||
+        clickedButton.closest("#division-dialog") ||
+        clickedButton.closest("#history-modal")
+    ) {
+        return;
+    }
+
+    // ボタンのクリック処理が終わってから入力欄へ戻す
+    requestAnimationFrame(() => {
+        display.focus();
+    });
+
+});
+
+
+/* =====================================
+   数値が実際に入力されているか判定
+===================================== */
+
+function hasCompletedOperandAtEnd(expression) {
+
+    expression = String(expression || "")
+        .replace(/,/g, "")
+        .trim();
+
+    // 空欄なら false
+    if (expression === "") {
+        return false;
+    }
+
+    // 閉じ括弧で終わっていれば計算対象が存在する
+    if (expression.endsWith(")")) {
+        return true;
+    }
+
+    // 最後の演算子以降を取り出す
+    const parts = expression.split(
+        /<<|>>|[+\-*/%&|^()]/
+    );
+
+    const lastToken = parts[parts.length - 1].trim();
+
+    if (lastToken === "") {
+        return false;
+    }
+
+    // 進数接頭辞だけの場合は未入力と判定
+    if (/^0[bBoOxX]$/.test(lastToken)) {
+        return false;
+    }
+
+    // 2進数
+    if (/^0b/i.test(lastToken)) {
+        return /^0b[01]+$/i.test(lastToken);
+    }
+
+    // 8進数
+    if (/^0o/i.test(lastToken)) {
+        return /^0o[0-7]+$/i.test(lastToken);
+    }
+
+    // 16進数
+    if (/^0x/i.test(lastToken)) {
+        return /^0x[0-9a-f]+$/i.test(lastToken);
+    }
+
+    // 接頭辞がない数値
+    return /^[0-9A-F]+$/i.test(lastToken);
 }

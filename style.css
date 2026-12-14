@@ -529,9 +529,29 @@ button[hidden] {
     flex-shrink: 0;
 }
 
-/* 一時進数入力ボタンの親要素 */
+/* 進数入力ボタンのグループを独立した領域にする */
 .base-input-buttons {
-    display: contents;
+    display: none !important;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    box-sizing: border-box;
+    margin: 8px 0;
+    padding: 0;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(48px, auto);
+    gap: 8px;
+
+    /* 親の4列グリッドを横断する */
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    grid-area: auto !important;
+
+    align-items: stretch;
+    justify-items: stretch;
 }
 
 /* 一時進数入力ボタン */
@@ -543,11 +563,11 @@ button[hidden] {
     font-size: 14px;
 }
 
-/* 一時的な進数の状態表示 */
+/* 進数入力状態の表示も横幅いっぱいにする */
 #input-base-status {
-    color: white;
-    font-size: 13px;
-    margin: 6px 0;
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* 割り算選択画面 */
@@ -1621,21 +1641,16 @@ body {
     font-size: 12px;
 }
 
-/* スマートフォンなど狭い画面 */
+/* 狭い画面 */
 @media (max-width: 500px) {
-    .help-window {
-        left: 10px;
-        top: 60px;
-
-        width: calc(100vw - 20px);
-        height: min(75vh, 600px);
-
-        min-width: 0;
+    .base-input-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
     }
 
-    .help-open-button {
-        right: 12px;
-        bottom: 12px;
+    .base-input-buttons button {
+        min-height: 46px;
+        font-size: 13px;
     }
 }
 
@@ -1860,5 +1875,423 @@ body {
         min-height: 48px;
         font-size: 15px;
     }
+}
+
+
+/* =====================================
+   2モード切り替えボタン
+===================================== */
+
+#calculator-mode[hidden] {
+    display: none !important;
+}
+
+.mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    width: 100%;
+    margin: 10px 0;
+
+    box-sizing: border-box;
+}
+
+.mode-switch .mode-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 4px;
+
+    background: #555;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+    border: 2px solid #777;
+    border-radius: 7px;
+}
+
+.mode-switch .mode-button.selected {
+    background: #2878d0;
+    border-color: #78b7ff;
+    color: white;
+}
+
+/* =====================================
+   モード別の表示切り替え
+===================================== */
+
+/* プログラマモード専用 */
+.programmer-only {
+    display: none !important;
+}
+
+.programmer-only.active {
+    display: grid !important;
+}
+
+/* 10進数モード専用 */
+.decimal-only {
+    display: none !important;
+}
+
+.decimal-only.active {
+    display: block !important;
+}
+
+/* =====================================
+   進数入力ボタン
+===================================== */
+
+.base-input-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* 進数入力ボタン */
+.base-input-buttons button {
+    display: block !important;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    height: auto;
+
+    padding: 8px 5px;
+    box-sizing: border-box;
+
+    font-size: clamp(12px, 2.5vw, 16px);
+    font-weight: bold;
+    line-height: 1.3;
+
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: keep-all;
+
+    text-align: center;
+}
+
+/* A～Fなど、hidden属性のボタンを優先して隠す */
+button[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 500px) {
+
+    .mode-switch .mode-button {
+        font-size: 13px;
+    }
+
+    .base-input-buttons button {
+        font-size: 11px;
+    }
+}
+
+/* 非表示属性は優先 */
+.base-input-buttons button[hidden],
+button[hidden] {
+    display: none !important;
+}
+
+
+
+/* =====================================
+   プログラマモードのボタン配置
+===================================== */
+
+/* ボタン全体を4列のグリッドに統一 */
+.buttons {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+    /* 固定のgrid-template-areasを解除 */
+    grid-template-areas: none !important;
+    grid-template-rows: none !important;
+
+    grid-auto-flow: row;
+    grid-auto-rows: 50px;
+
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    flex: 0 0 auto;
+    align-content: start;
+    overflow: visible;
+}
+
+/* 通常の演算ボタン */
+.buttons > button {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+/* 進数入力ボタンのグループ */
+.buttons > .base-input-buttons {
+    display: none !important;
+
+    /* 親グリッドの4列すべてを使用 */
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+
+    /* grid-areaによる上書きを避ける */
+    grid-area: auto;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(48px, auto);
+
+    gap: 8px;
+    margin: 8px 0;
+    padding: 0;
+}
+
+/* プログラマモードで表示 */
+.buttons > .base-input-buttons.programmer-only.active {
+    display: grid !important;
+}
+
+/* 進数入力ボタン */
+.buttons > .base-input-buttons button {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    height: auto;
+
+    padding: 8px 5px;
+    box-sizing: border-box;
+
+    font-size: clamp(12px, 3.5vw, 15px);
+    font-weight: bold;
+    line-height: 1.3;
+
+    text-align: center;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+/* 画面が狭い場合 */
+@media (max-width: 400px) {
+
+    .buttons {
+        gap: 6px;
+    }
+
+    .buttons > .base-input-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .buttons > .base-input-buttons button {
+        min-height: 46px;
+        font-size: 12px;
+    }
+}
+
+/* hidden属性を最優先 */
+button[hidden],
+[hidden] {
+    display: none !important;
+}
+
+
+
+/* =========================================
+   最終レイアウト修正
+   進数入力ボタン・字幕・モード切り替え
+========================================= */
+
+/* ボタン全体 */
+.buttons {
+    display: grid !important;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+    /* 固定行高を解除して内容に応じて伸ばす */
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(50px, auto) !important;
+
+    grid-auto-flow: row !important;
+
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+
+    box-sizing: border-box;
+
+    overflow: visible;
+    align-content: start;
+}
+
+/* 以前の固定配置を解除 */
+.buttons > * {
+    grid-area: auto !important;
+}
+
+/* 進数入力ボタンの親 */
+.buttons > .base-input-buttons {
+    /* display: contents を完全に解除 */
+    display: none !important;
+
+    /* 4列すべてを使用 */
+    grid-area: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+
+    box-sizing: border-box;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(48px, auto);
+
+    gap: 8px;
+    margin: 8px 0;
+    padding: 0;
+
+    align-items: stretch;
+}
+
+/* プログラマモードでのみ表示 */
+.buttons > .base-input-buttons.programmer-only.active {
+    display: grid !important;
+}
+
+/* 進数入力ボタン */
+.buttons > .base-input-buttons button {
+    display: block !important;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    height: auto;
+    min-height: 48px;
+
+    box-sizing: border-box;
+    padding: 8px 5px;
+
+    font-size: clamp(12px, 3.2vw, 15px);
+    font-weight: bold;
+    line-height: 1.3;
+
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+}
+
+/* 進数入力状態の字幕 */
+#input-base-status {
+    position: static !important;
+
+    display: block;
+    flex: 0 0 auto;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 1.5em;
+
+    box-sizing: border-box;
+
+    margin: 8px 0;
+    padding: 0;
+
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    color: white;
+}
+
+/* モード切り替えボタン */
+.mode-switch {
+    position: static !important;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+
+    flex: 0 0 auto;
+
+    box-sizing: border-box;
+
+    gap: 8px;
+    margin: 10px 0;
+}
+
+/* モード切り替えボタン本体 */
+.mode-switch .mode-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+
+    box-sizing: border-box;
+}
+
+/* シフト演算ボタンはプログラマモードのみ表示 */
+.shift-operator.non-decimal-only:not(.active) {
+    display: none !important;
+}
+
+.shift-operator.non-decimal-only.active {
+    display: block !important;
+}
+
+/* 画面が狭い場合 */
+@media (max-width: 500px) {
+
+    .buttons {
+        gap: 6px;
+    }
+
+    .buttons > .base-input-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .buttons > .base-input-buttons button {
+        min-height: 46px;
+        font-size: 12px;
+    }
+
+    .mode-switch .mode-button {
+        font-size: 13px;
+    }
+}
+
+/* hidden属性を優先 */
+button[hidden],
+[hidden] {
+    display: none !important;
 }
 
