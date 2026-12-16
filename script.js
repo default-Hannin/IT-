@@ -539,6 +539,11 @@ function changeCalculatorMode(mode) {
 
     const isProgrammer = mode === "programmer";
 
+    // 右側の進数計算解説をプログラマモード時だけ表示
+    document.querySelectorAll(".programmer-guide").forEach(element => {
+        element.classList.toggle("active", isProgrammer);
+    });
+
     // プログラマモード専用の機能
     document.querySelectorAll(".non-decimal-only").forEach(element => {
         element.classList.toggle("active", isProgrammer);

@@ -145,27 +145,39 @@
 
 
     <div class="calculator">
+        <!-- モード切り替え：画面上部中央 -->
+        <!-- モード切り替え -->
+        <div class="mode-switch">
 
-        <!-- ディスプレイ -->
-        <div class="display-wrap">
+             <button
+                type="button"
+                id="decimal-mode-button"
+                class="mode-button"
+                onclick="changeCalculatorMode('decimal')"
+            >
+                10進数モード
+            </button>
 
-             <!-- 計算処理用の内部ディスプレイ -->
-             <input type="text" id="display" readonly>
-
-            <!-- 画面に見せる表示 -->
-            <div id="display-visual"></div>
+            <button
+               type="button"
+               id="programmer-mode-button"
+               class="mode-button"
+               onclick="changeCalculatorMode('programmer')"
+            >
+               プログラマモード
+            </button>
 
         </div>
 
-        <div id="result-base-label">
-             結果：10進数
-        </div>
+        <!-- 既存JavaScriptとの互換性維持用 -->
+        <select id="calculator-mode" hidden>
+           <option value="decimal">10進数モード</option>
+           <option value="programmer">プログラマモード</option>
+        </select>
 
-
-        <!-- =====================================
-             数字・四則演算ボタン（折り畳み式）
-        ===================================== -->
-
+        <div class="workspace-grid">
+            <aside class="left-column">
+                <div class="left-top-area">
         <details class="basic-input-panel">
 
            <!-- 折り畳みタイトル -->
@@ -282,9 +294,13 @@
             </div>
 
         </details>
-
-
-        <!-- ボタン一覧 -->
+        <button type="button"
+                class="history-open-button"
+                onclick="openHistory()">
+         📋 計算履歴
+        </button>
+                </div>
+                <div class="programmer-controls">
         <div class="buttons">
 
             <!-- 8行目：閉じ括弧・論理演算 -->
@@ -350,44 +366,26 @@
         </div>
 
 
-        </div> <!-- ★ buttonsをここで閉じる -->
-
+        </div>
             <div id="input-base-status">
                        通常の進数入力
             </div>
+                </div>
+            </aside>
 
-           
-        <!-- モード切り替え -->
-        <div class="mode-switch">
+            <main class="center-column">
+        <div class="display-wrap">
 
-             <button
-                type="button"
-                id="decimal-mode-button"
-                class="mode-button"
-                onclick="changeCalculatorMode('decimal')"
-            >
-                10進数モード
-            </button>
+             <!-- 計算処理用の内部ディスプレイ -->
+             <input type="text" id="display" readonly>
 
-            <button
-               type="button"
-               id="programmer-mode-button"
-               class="mode-button"
-               onclick="changeCalculatorMode('programmer')"
-            >
-               プログラマモード
-            </button>
+            <!-- 画面に見せる表示 -->
+            <div id="display-visual"></div>
 
         </div>
-
-        <!-- 既存JavaScriptとの互換性維持用 -->
-        <select id="calculator-mode" hidden>
-           <option value="decimal">10進数モード</option>
-           <option value="programmer">プログラマモード</option>
-        </select>
-
-
-            <!-- 11行目：出力進数 -->
+        <div id="result-base-label">
+             結果：10進数
+        </div>
             <div id="output-base-area" class="non-decimal-only">
 
                  <p class="output-base-title">
@@ -402,8 +400,8 @@
                     <option value="16" selected>16進数</option>
                 </select>
 
-                <!-- 出力進数選択ボタン -->
-               <div class="output-base-buttons">
+             <!-- 出力進数選択ボタン -->
+             <div class="output-base-buttons">
 
                     <button type="button"
                             class="output-base-button"
@@ -435,14 +433,12 @@
 
              </div>
 
-    <!-- 既存の指定進数で計算ボタンがあれば残す -->
-    <button type="button" onclick="calculate()">
-        指定進数で計算（=）
-    </button>
+             <!-- 既存の指定進数で計算ボタンがあれば残す -->
+                <button type="button" onclick="calculate()">
+                    指定進数で計算（=）
+                </button>
 
-</div>
-
-            <!-- 割り算方式選択画面 -->
+            </div>
             <div id="division-dialog" class="division-dialog" hidden>
              <div class="division-dialog-content">
                   <div class="division-title">
@@ -462,8 +458,6 @@
                   </button>
              </div>
          </div>
-
-        <!-- ビット・バイト計算 -->
         <div class="unit-tools">
 
             <button class="collapse-button"
@@ -491,8 +485,6 @@
 
             </div>
         </div>
-
-
         <div class="prefix-tools">
 
             <details class="prefix-details">
@@ -547,17 +539,32 @@
             </details>
 
         </div>
+            </main>
 
-        <!-- オプション -->
+            <aside class="guide-column">
+                <h2>機能の使い方・詳細解説</h2>
+                <section class="guide-section">
+                    <h3>ビット・バイト計算</h3>
+                    <p>bitは情報量の最小単位で、byteは8bitをまとめた単位です。</p>
+                    <p>計算例：<code>1 bit + 1 byte = 9 bit</code></p>
+                </section>
+                <section class="guide-section">
+                    <h3>単位変換</h3>
+                    <p>接頭語を使って、大きな値や小さな値を変換できます。</p>
+                    <ul>
+                        <li>k：キロ（10³）</li><li>M：メガ（10⁶）</li><li>G：ギガ（10⁹）</li>
+                        <li>m：ミリ（10⁻³）</li><li>μ：マイクロ（10⁻⁶）</li><li>n：ナノ（10⁻⁹）</li>
+                    </ul>
+                </section>
+                <section class="guide-section programmer-guide">
+                    <h3>進数計算・ビット演算</h3>
+                    <p>プログラマモードでは10進数・2進数・8進数・16進数を切り替えて入力できます。</p>
+                    <p>AND・OR・XORはビット単位の論理演算です。シフト演算はビット列を左右に移動させます。</p>
+                    <p>計算例：<code>1010(2) AND 1100(2) = 1000(2)</code></p>
+                </section>
+            </aside>
+        </div>
 
-        <!-- オプションを開くボタン -->
-<!--        <button type="button"
-                class="options-open-button"
-                onclick="openOptions()">
-            ⚙オプション
-        </button>       -->
-
-        <!-- モーダル画面 -->
         <div id="calculator-options" hidden>
 
              <!-- 背景部分 -->
@@ -591,16 +598,6 @@
             </div>
 
         </div>
-
-
-        <!-- 履歴を開くボタン -->
-        <button type="button"
-                class="history-open-button"
-                onclick="openHistory()">
-         📋 計算履歴
-        </button>
-
-        <!-- 計算履歴モーダル -->
         <div id="history-modal" hidden>
 
             <!-- 背景 -->
@@ -641,9 +638,6 @@
             </div>
 
         </div>
-
-
-
     </div> <!-- calculatorを最後に閉じる -->
 
     <script src="script.js"></script>
