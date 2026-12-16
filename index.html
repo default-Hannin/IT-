@@ -294,11 +294,12 @@
             </div>
 
         </details>
-        <button type="button"
-                class="history-open-button"
-                onclick="openHistory()">
-         📋 計算履歴
-        </button>
+        <section class="history-panel" aria-label="計算履歴">
+            <div class="history-panel-header"><strong>📋 計算履歴</strong></div>
+            <div id="history-list" class="history-list-inline" aria-live="polite">
+                <p class="history-empty">まだ計算履歴はありません。</p>
+            </div>
+        </section>
                 </div>
                 <div class="programmer-controls">
         <div class="buttons">
@@ -557,10 +558,21 @@
                     </ul>
                 </section>
                 <section class="guide-section programmer-guide">
-                    <h3>進数計算・ビット演算</h3>
-                    <p>プログラマモードでは10進数・2進数・8進数・16進数を切り替えて入力できます。</p>
-                    <p>AND・OR・XORはビット単位の論理演算です。シフト演算はビット列を左右に移動させます。</p>
-                    <p>計算例：<code>1010(2) AND 1100(2) = 1000(2)</code></p>
+                    <h3>進数計算のしくみ</h3>
+                    <p>異なる進数の数値を含む式では、それぞれの数値を位取りに基づいて10進数の値に変換してから計算します。結果は選択した出力進数で表示します。</p>
+                    <h4>計算例：2進数と16進数の加算</h4>
+                    <div class="conversion-example">
+                        <p><strong>入力：</strong> 1(2) + 19(16)</p>
+                        <p>① 2進数の「1」を10進数に変換</p>
+                        <code>1 × 2⁰ = 1</code>
+                        <p>② 16進数の「19」を10進数に変換</p>
+                        <code>1 × 16¹ + 9 × 16⁰ = 16 + 9 = 25</code>
+                        <p>③ 10進数で加算</p>
+                        <code>1 + 25 = 26</code>
+                        <p>④ 結果を10進数で表示</p>
+                        <code>26(10)</code>
+                    </div>
+                    <p>AND・OR・XORは各ビットを比較する論理演算です。左シフト・右シフトはビット列を指定した桁数だけ移動します。</p>
                 </section>
             </aside>
         </div>
@@ -614,7 +626,7 @@
                  <h3 id="history-title">計算履歴</h3>
 
                  <!-- 履歴一覧 -->
-                 <div id="history-list">
+                 <div id="history-list-legacy">
                     <p class="history-empty">
                        まだ計算履歴はありません。
                     </p>

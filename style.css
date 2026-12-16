@@ -2347,3 +2347,77 @@ body { display:block !important; height:100vh; min-height:0; margin:0; padding:1
 @media (max-width:1200px) { body { height:auto; min-height:100vh; overflow:auto; } .calculator { height:auto !important; min-height:100vh; overflow:visible !important; } .workspace-grid { grid-template-columns:minmax(250px,1fr) minmax(300px,1.2fr); height:auto; overflow:visible; } .guide-column { grid-column:1 / -1; } }
 @media (max-width:700px) { body { height:auto; min-height:100vh; padding:6px; overflow:auto; } .calculator { width:100% !important; height:auto !important; min-height:100vh; padding:8px !important; overflow:visible !important; } .workspace-grid { display:flex; flex-direction:column; height:auto; overflow:visible; } .left-column, .center-column, .guide-column { width:100%; overflow:visible; } .left-column:has(.basic-input-panel[open]) .left-top-area { display:flex; flex-direction:column; } .left-column .base-input-buttons { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .mode-switch .mode-button { width:50%; font-size:13px; } }
 @media (max-height:760px) and (min-width:1201px) { body { height:auto; min-height:100vh; overflow-y:auto; } .calculator { height:auto !important; min-height:100vh; overflow:visible !important; } .workspace-grid { min-height:650px; height:auto; overflow:visible; } .left-column, .center-column, .guide-column { overflow:visible; } }
+
+/* v2: 常時表示の履歴欄 */
+.left-column { overflow:hidden !important; }
+.left-top-area { flex:0 0 auto; }
+.history-panel {
+ display:flex; flex:1 1 180px; flex-direction:column;
+ min-height:110px; max-height:min(34vh,300px); width:100%; min-width:0;
+ padding:9px; box-sizing:border-box; border:1px solid #666;
+ border-radius:8px; background:#262626; overflow:hidden;
+}
+.history-panel-header { flex:0 0 auto; padding-bottom:7px; border-bottom:1px solid #555; font-size:14px; }
+.history-list-inline {
+ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+ overscroll-behavior:contain; scrollbar-gutter:stable; padding:5px 3px 3px 0;
+}
+.history-list-inline .history-item {
+ display:block; padding:8px 5px; margin:0 0 6px; border:1px solid #555;
+ border-radius:6px; background:#333; overflow-wrap:anywhere; font-size:12px; line-height:1.45;
+}
+.history-list-inline .history-item small { display:block; margin-top:4px; color:#bbb; font-size:10px; }
+.history-list-inline .history-empty { margin:8px 3px; color:#bbb; font-size:12px; }
+#history-modal { display:none !important; }
+
+/* v2: 解説欄内だけスクロール */
+.guide-column { overflow-y:auto !important; overflow-x:hidden !important; min-height:0; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.guide-section { overflow-wrap:anywhere; }
+.conversion-example { padding:9px; margin:8px 0; border-left:3px solid #ffbd70; background:#303030; border-radius:5px; }
+.conversion-example p { margin:7px 0 4px; }
+.conversion-example code { display:block; width:100%; box-sizing:border-box; padding:7px; margin:3px 0 8px; background:#202020; border-radius:5px; white-space:normal; overflow-wrap:anywhere; }
+
+/* v2: 進数入力ボタンを均等な幅・高さに */
+.left-column .buttons { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; align-items:stretch; }
+.left-column .buttons > .base-input-buttons {
+ grid-column:1 / -1 !important; grid-row:auto !important; display:grid !important;
+ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:8px !important;
+ width:100% !important; min-width:0 !important; margin:7px 0 0 !important;
+ padding:0 !important; box-sizing:border-box !important;
+}
+.left-column .buttons > .base-input-buttons button {
+ display:flex !important; align-items:center; justify-content:center; width:100% !important;
+ min-width:0 !important; min-height:48px !important; height:48px !important;
+ padding:6px 4px !important; box-sizing:border-box !important; white-space:normal !important;
+ word-break:keep-all; overflow-wrap:normal !important; line-height:1.2;
+ font-size:clamp(11px,.82vw,14px) !important; border-radius:7px;
+}
+.left-column .buttons > .base-input-buttons.programmer-only:not(.active) { display:none !important; }
+.left-column .buttons > .base-input-buttons.programmer-only.active { display:grid !important; }
+
+/* PCでは画面全体を固定し、履歴・中央・解説の領域内をスクロール */
+@media (min-width:1201px) {
+ body { height:100vh !important; min-height:0 !important; overflow:hidden !important; }
+ .calculator { height:100% !important; min-height:0 !important; overflow:hidden !important; }
+ .workspace-grid { height:100% !important; min-height:0 !important; overflow:hidden !important; }
+ .left-column,.center-column,.guide-column { min-height:0 !important; overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain; }
+ .left-column { overflow:hidden !important; }
+ .history-panel { max-height:none; }
+}
+@media (max-height:760px) and (min-width:1201px) {
+ body { height:100vh !important; overflow:hidden !important; }
+ .calculator,.workspace-grid { height:100% !important; min-height:0 !important; overflow:hidden !important; }
+ .left-column,.center-column,.guide-column { overflow-y:auto !important; }
+ .left-column { overflow:hidden !important; }
+ .history-panel { min-height:90px; }
+}
+@media (max-width:1200px) {
+ body { height:auto !important; min-height:100vh !important; overflow:auto !important; }
+ .calculator { height:auto !important; min-height:100vh !important; overflow:visible !important; }
+ .workspace-grid { height:auto !important; overflow:visible !important; }
+ .left-column { overflow:visible !important; }
+ .history-panel { max-height:260px; min-height:130px; }
+}
+@media (max-width:700px) {
+ .left-column .buttons > .base-input-buttons,.left-column .buttons > .base-input-buttons.programmer-only.active { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}

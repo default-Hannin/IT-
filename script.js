@@ -1405,6 +1405,7 @@ function calculate() {
 
 // 初期設定
 changeCalculatorMode("decimal");
+renderCalculationHistory();
 
 // ==================================
 // ビット・バイト単位計算
@@ -1853,6 +1854,7 @@ function addCalculationHistory(
     history.push(historyItem);
 
     saveCalculationHistory(history);
+    renderCalculationHistory();
 }
 
 
